@@ -26,6 +26,7 @@
     "far_patience_loss": 1,
     "close_patience_loss": 1,
     "insult_concession_factor": 0.5,
+    "offer_start_share": 0.80,
     "overpriced_factor": 1.5,
     "happy_patience_share": 0.5,
     "seller_cash_multiple": 1.5,

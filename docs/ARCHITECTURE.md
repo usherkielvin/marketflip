@@ -86,6 +86,7 @@ marketflip/
 │   ├── customer_types.json      archetypes and their dialogue lines
 │   ├── market_events.json
 │   ├── balance.json             every tuning constant
+│   ├── prototype_v0_1.json      the v0.1 starting state (Milestone 1 only)
 │   └── story.json               chapters, bills, dialogue, tutorial steps
 ├── assets/
 │   ├── characters/  items/  environments/  ui/  audio/
@@ -245,7 +246,7 @@ Each file has one top-level key that holds its list or table. Ranges are two-ele
             "customers_base": 3, "customers_per_level": 1, "buyer_budget_per_level_bonus": 0.25 },
   "reputation": { "per_deal": 10, "happy_bonus": 5, "insult_walkaway": -5, "overdue_penalty": -20 },
   "negotiation": { "insult_ratio": 0.60, "close_ratio": 0.85, "insult_patience_loss": 2,
-                   "far_patience_loss": 1, "close_patience_loss": 1, "insult_concession_factor": 0.5,
+                   "far_patience_loss": 1, "close_patience_loss": 1, "insult_concession_factor": 0.5, "offer_start_share": 0.80,
                    "overpriced_factor": 1.5, "happy_patience_share": 0.5,
                    "seller_cash_multiple": 1.5, "seller_min_apparent": 300 },
   "valuation": { "condition_multiplier": { "poor": 0.45, "fair": 0.70, "good": 0.90, "mint": 1.10 },
@@ -261,6 +262,15 @@ Each file has one top-level key that holds its list or table. Ranges are two-ele
 ```
 
 Treatment bill amounts and due days are not in `balance.json`. They live in `story.json` with the chapters.
+
+```json
+// prototype_v0_1.json  (the v0.1 starting state from ROADMAP Milestone 1)
+{ "start": { "cash": 5000, "chapter": 2 },
+  "session": { "customers_per_launch": 1 },
+  "customer": { "archetype": "desperate_seller", "item": "film_camera", "condition": "good", "ask": 1800 } }
+```
+
+The v0.1 build reads its start from this file through `StoryManager`. The scripted customer's item, condition and ask are fixed here; the hidden limit, patience, concession and defect are rolled from the archetype's ranges with the seeded customer stream. The file is replaced by `story.json` in Milestone 5.
 
 JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every money, day and count value to `int` explicitly.
 

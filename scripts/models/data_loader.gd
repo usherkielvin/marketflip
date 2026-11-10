@@ -10,6 +10,7 @@ const BALANCE_FILE: String = "balance.json"
 const ITEMS_FILE: String = "items.json"
 const CUSTOMER_TYPES_FILE: String = "customer_types.json"
 const MARKET_EVENTS_FILE: String = "market_events.json"
+const PROTOTYPE_FILE: String = "prototype_v0_1.json"
 
 const INTENTS: Array[String] = ["sell", "buy", "both"]
 const REQUIRED_LINES: Array[String] = ["greet", "insulted", "far", "close", "deal", "walk"]
@@ -33,8 +34,69 @@ var defects: Dictionary = {}
 var items: Array[Dictionary] = []
 var customer_types: Array[Dictionary] = []
 var market_events: Array[Dictionary] = []
+## The v0.1 starting state (docs/ROADMAP.md, Milestone 1).
+var prototype: Dictionary = {}
 
 var _file: String = ""
+var _item_defs: Dictionary[String, ItemDef] = {}
+
+static var _shared: DataLoader = null
+
+
+## The shipped data, loaded once and shared by the managers. A load error is
+## reported and leaves the tables that failed empty.
+static func shared() -> DataLoader:
+	if _shared == null:
+		_shared = DataLoader.new()
+		if not _shared.load_all():
+			for message: String in _shared.errors:
+				push_error("DataLoader: " + message)
+	return _shared
+
+
+## Item id to ItemDef, built on first use from the validated rows.
+func item_defs() -> Dictionary[String, ItemDef]:
+	if _item_defs.is_empty():
+		for row: Dictionary in items:
+			var def: ItemDef = ItemDef.from_dict(row)
+			_item_defs[def.id] = def
+	return _item_defs
+
+
+## Null when no item has this id.
+func item_def(id: String) -> ItemDef:
+	return item_defs().get(id) as ItemDef
+
+
+## Value multiplier of a defect; 1.0 for no defect or an unknown id.
+func defect_multiplier(defect_id: String) -> float:
+	if not defects.has(defect_id):
+		return 1.0
+	return float(defects[defect_id]["value_mult"])
+
+
+func defect_name(defect_id: String) -> String:
+	if not defects.has(defect_id):
+		return ""
+	return String(defects[defect_id]["name"])
+
+
+## The archetype row with this id, or an empty Dictionary.
+func customer_type(id: String) -> Dictionary:
+	for row: Dictionary in customer_types:
+		if row.get("id") == id:
+			return row
+	return {}
+
+
+## Every category that at least one item uses, in file order.
+func categories() -> Array[String]:
+	var found: Array[String] = []
+	for row: Dictionary in items:
+		var category: String = String(row.get("category", ""))
+		if not category.is_empty() and not found.has(category):
+			found.append(category)
+	return found
 
 
 ## Loads every data file. On success also configures Money with the rounding
@@ -46,6 +108,7 @@ func load_all(dir: String = DATA_DIR) -> bool:
 	load_customer_types(dir.path_join(CUSTOMER_TYPES_FILE))
 	load_market_events(dir.path_join(MARKET_EVENTS_FILE))
 	_check_event_categories()
+	load_prototype(dir.path_join(PROTOTYPE_FILE))
 	if errors.is_empty():
 		Money.configure(balance["valuation"])
 	return errors.is_empty()
@@ -77,6 +140,7 @@ func load_items(path: String) -> void:
 	_file = path.get_file()
 	defects = {}
 	items = []
+	_item_defs = {}
 	var root: Dictionary = _read_root(path)
 	if root.is_empty():
 		return
@@ -182,6 +246,37 @@ func load_market_events(path: String) -> void:
 		_get_int(event, "weight", where, 1)
 		_get_int(event, "min_day", where, 1)
 		market_events.append(event)
+
+
+## The v0.1 starting state. Its customer must name an archetype that sells,
+## an item and a condition that exist, so load the other files first.
+func load_prototype(path: String) -> void:
+	_file = path.get_file()
+	prototype = {}
+	var root: Dictionary = _read_root(path)
+	if root.is_empty():
+		return
+	var start: Dictionary = _get_dict(root, "start", "")
+	_get_int(start, "cash", "start", 0)
+	_get_int(start, "chapter", "start", 1)
+	var session: Dictionary = _get_dict(root, "session", "")
+	_get_int(session, "customers_per_launch", "session", 1)
+	var customer: Dictionary = _get_dict(root, "customer", "")
+	var archetype: String = _get_string(customer, "archetype", "customer")
+	if not archetype.is_empty():
+		var type: Dictionary = customer_type(archetype)
+		if type.is_empty():
+			_error("customer.archetype", "unknown customer type \"%s\"" % archetype)
+		elif not type.has("sell"):
+			_error("customer.archetype", "customer type \"%s\" does not sell" % archetype)
+	var item_id: String = _get_string(customer, "item", "customer")
+	if not item_id.is_empty() and item_def(item_id) == null:
+		_error("customer.item", "unknown item \"%s\"" % item_id)
+	var condition: String = _get_string(customer, "condition", "customer")
+	if not condition.is_empty() and not ItemInstance.CONDITIONS.has(condition):
+		_error("customer.condition", "must be one of %s" % [ItemInstance.CONDITIONS])
+	_get_int(customer, "ask", "customer", 1)
+	prototype = root
 
 
 # --- cross-file checks ---

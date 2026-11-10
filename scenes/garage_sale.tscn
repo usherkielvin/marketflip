@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/garage_sale.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environments/garage_background.png" id="2_background"]
+[ext_resource type="Texture2D" path="res://assets/environments/garage_stall.png" id="3_stall"]
+[ext_resource type="Texture2D" path="res://assets/environments/garage_foreground.png" id="4_foreground"]
+[ext_resource type="Texture2D" path="res://assets/characters/shopkeeper.png" id="5_shopkeeper"]
+[ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="6_safe_area"]
+[ext_resource type="PackedScene" path="res://scenes/ui/stat_chip.tscn" id="7_chip"]
+[ext_resource type="PackedScene" path="res://scenes/ui/speech_bubble.tscn" id="8_bubble"]
+[ext_resource type="PackedScene" path="res://scenes/trade_dialog.tscn" id="9_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="10_toast"]
+
+[node name="GarageSale" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="World" type="Node2D" parent="."]
+scale = Vector2(2, 2)
+
+[node name="Background" type="Sprite2D" parent="World"]
+texture = ExtResource("2_background")
+centered = false
+
+[node name="Shopkeeper" type="Sprite2D" parent="World"]
+position = Vector2(262, 182)
+texture = ExtResource("5_shopkeeper")
+offset = Vector2(0, -32)
+flip_h = true
+
+[node name="Stall" type="Sprite2D" parent="World"]
+position = Vector2(150, 36)
+texture = ExtResource("3_stall")
+centered = false
+
+[node name="Lane" type="Node2D" parent="World"]
+
+[node name="SpawnPoint" type="Marker2D" parent="World/Lane"]
+unique_name_in_owner = true
+position = Vector2(-30, 226)
+
+[node name="CounterPoint" type="Marker2D" parent="World/Lane"]
+unique_name_in_owner = true
+position = Vector2(110, 226)
+
+[node name="ExitPoint" type="Marker2D" parent="World/Lane"]
+unique_name_in_owner = true
+position = Vector2(-30, 226)
+
+[node name="Customers" type="Node2D" parent="World"]
+unique_name_in_owner = true
+
+[node name="Foreground" type="Sprite2D" parent="World"]
+position = Vector2(0, 190)
+texture = ExtResource("4_foreground")
+centered = false
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="SafeArea" type="MarginContainer" parent="UI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_safe_area")
+
+[node name="ScreenMargin" type="MarginContainer" parent="UI/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="UI/SafeArea/ScreenMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="TopBar" type="HBoxContainer" parent="UI/SafeArea/ScreenMargin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Logo" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelHeading"
+text = "MARKETFLIP"
+
+[node name="DayChip" parent="UI/SafeArea/ScreenMargin/Layout/TopBar" instance=ExtResource("7_chip")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CashChip" parent="UI/SafeArea/ScreenMargin/Layout/TopBar" instance=ExtResource("7_chip")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SceneArea" type="Control" parent="UI/SafeArea/ScreenMargin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="SpeechBubble" parent="UI/SafeArea/ScreenMargin/Layout/SceneArea" instance=ExtResource("8_bubble")]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 8.0
+offset_top = 8.0
+
+[node name="PanelSlot" type="VBoxContainer" parent="UI/SafeArea/ScreenMargin/Layout"]
+layout_mode = 2
+
+[node name="DayPrompt" type="PanelContainer" parent="UI/SafeArea/ScreenMargin/Layout/PanelSlot"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelCream"
+
+[node name="DayPromptText" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/PanelSlot/DayPrompt"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelBody"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="TradeDialog" parent="UI/SafeArea/ScreenMargin/Layout/PanelSlot" instance=ExtResource("9_dialog")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ShelfStrip" type="PanelContainer" parent="UI/SafeArea/ScreenMargin/Layout"]
+layout_mode = 2
+theme_type_variation = &"PanelWood"
+
+[node name="ShelfLayout" type="VBoxContainer" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ShelfHeader" type="HBoxContainer" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout"]
+layout_mode = 2
+
+[node name="ShelfTitle" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout/ShelfHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"LabelChip"
+text = "Shelf"
+
+[node name="ShelfCount" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout/ShelfHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelChip"
+text = "0/0"
+
+[node name="ShelfScroll" type="ScrollContainer" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout"]
+custom_minimum_size = Vector2(0, 160)
+layout_mode = 2
+vertical_scroll_mode = 0
+
+[node name="ShelfItems" type="HBoxContainer" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout/ShelfScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ModalLayer" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Toast" parent="UI/ModalLayer" instance=ExtResource("10_toast")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -240.0
+offset_top = 216.0
+offset_right = 240.0
+offset_bottom = 276.0
+grow_horizontal = 2

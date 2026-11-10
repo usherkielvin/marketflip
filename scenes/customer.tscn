@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/customer_actor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/characters/customer_a.png" id="2_sheet"]
+
+[node name="Customer" type="Node2D"]
+script = ExtResource("1_script")
+sheet = ExtResource("2_sheet")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="."]
+offset = Vector2(0, -32)
+
+[node name="MoodIcon" type="Sprite2D" parent="."]
+visible = false
+position = Vector2(0, -72)
