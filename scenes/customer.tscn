@@ -1,9 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/actors/customer_actor.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/ui/customer_presentation.gd" id="1_script"]
 [ext_resource type="Texture2D" path="res://assets/characters/customer_a.png" id="2_sheet"]
 
 [node name="Customer" type="Node2D"]
+scale = Vector2(3.4, 3.4)
 script = ExtResource("1_script")
 sheet = ExtResource("2_sheet")
 

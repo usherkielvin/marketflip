@@ -34,6 +34,8 @@ const LINE_WALK: String = "walk"
 var _actor: CustomerActor = null
 var _profile: CustomerProfile = null
 var _turn: int = 0
+var _session_started: bool = false
+var _screens: MarketScreens
 
 @onready var _spawn: Marker2D = %SpawnPoint
 @onready var _counter: Marker2D = %CounterPoint
@@ -50,6 +52,8 @@ var _turn: int = 0
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_align_world)
+	_align_world()
 	_day_chip.set_icon(ICON_DAY)
 	_cash_chip.set_icon(ICON_CASH)
 	FinanceManager.cash_changed.connect(_on_cash_changed)
@@ -60,11 +64,54 @@ func _ready() -> void:
 	TradingManager.trade_closed.connect(_on_trade_closed)
 	TradingManager.inspection_done.connect(_on_inspection_done)
 	TradingManager.action_refused.connect(_on_action_refused)
-	GameManager.launch()
+	_screens = MarketScreens.new()
+	_screens.name = "MarketScreens"
+	_screens.process_mode = Node.PROCESS_MODE_ALWAYS
+	$UI.add_child(_screens)
+	_screens.attach_tabs($UI/SafeArea/ScreenMargin/Layout)
+	_screens.session_requested.connect(start_session)
+	$UI/SafeArea/ScreenMargin/Layout/TopBar/MenuButton.pressed.connect(_screens.show_menu)
+	$UI/SafeArea.hide()
+
+
+func start_session(new_run: bool = false) -> void:
+	get_tree().paused = false
+	_screens.hide_menu()
+	$UI/SafeArea.show()
+	$World.show()
+	if _session_started and not new_run:
+		return
+	if _actor != null:
+		_actor.free()
+		_actor = null
+	_profile = null
+	_bubble.clear()
+	%TradeDialog.hide()
+	_session_started = true
+	if new_run:
+		GameManager.new_game()
+		SaveManager.save_game()
+	else:
+		GameManager.launch()
 	_day_chip.set_text(TEXT_DAY % GameManager.day)
 	_on_cash_changed(FinanceManager.cash())
 	_refresh_shelf()
 	_request_next_customer()
+
+
+func show_inventory() -> bool:
+	return _screens.show_inventory()
+
+
+func _align_world() -> void:
+	# Match the cover-scaled backdrop on both standard and taller phones.
+	var design: Vector2 = Vector2(
+		ProjectSettings.get_setting("display/window/size/viewport_width"),
+		ProjectSettings.get_setting("display/window/size/viewport_height"))
+	var view: Vector2 = get_viewport_rect().size
+	var factor: float = maxf(view.x / design.x, view.y / design.y)
+	$World.scale = Vector2.ONE * 2.0 * factor
+	$World.position = (view - design * factor) / 2.0
 
 
 func _request_next_customer() -> void:
@@ -88,6 +135,8 @@ func _on_customer_ready(profile: CustomerProfile) -> void:
 	_actor = CUSTOMER_SCENE.instantiate() as CustomerActor
 	_customers.add_child(_actor)
 	_actor.set_character(profile.sprite)
+	if _actor is IllustratedCustomer:
+		(_actor as IllustratedCustomer).set_held_item(profile.item)
 	_actor.arrived.connect(_on_customer_arrived)
 	_actor.left.connect(_on_customer_left)
 	_actor.enter(_spawn.position, _counter.position)
@@ -100,6 +149,7 @@ func _on_customer_arrived() -> void:
 
 func _on_trade_opened(_negotiation: Negotiation) -> void:
 	_day_prompt.visible = false
+	$UI/SafeArea/ScreenMargin/Layout/ShelfStrip.hide()
 	if _actor != null:
 		_actor.start_trading()
 
@@ -122,6 +172,9 @@ func _on_action_refused(reason: String) -> void:
 
 
 func _on_trade_closed(negotiation: Negotiation, outcome: Negotiation.State) -> void:
+	$UI/SafeArea/ScreenMargin/Layout/ShelfStrip.show()
+	if outcome == Negotiation.State.DEAL and _actor is IllustratedCustomer:
+		(_actor as IllustratedCustomer).clear_held_item()
 	_show_prompt(TEXT_CUSTOMER_LEAVING)
 	match outcome:
 		Negotiation.State.DEAL:

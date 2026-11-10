@@ -4,30 +4,49 @@
 [ext_resource type="Texture2D" path="res://assets/environments/garage_background.png" id="2_background"]
 [ext_resource type="Texture2D" path="res://assets/environments/garage_stall.png" id="3_stall"]
 [ext_resource type="Texture2D" path="res://assets/environments/garage_foreground.png" id="4_foreground"]
-[ext_resource type="Texture2D" path="res://assets/characters/shopkeeper.png" id="5_shopkeeper"]
+[ext_resource type="Texture2D" path="res://assets/characters/shopkeeper_art.png" id="5_shopkeeper"]
 [ext_resource type="Script" path="res://scripts/ui/safe_area.gd" id="6_safe_area"]
 [ext_resource type="PackedScene" path="res://scenes/ui/stat_chip.tscn" id="7_chip"]
 [ext_resource type="PackedScene" path="res://scenes/ui/speech_bubble.tscn" id="8_bubble"]
 [ext_resource type="PackedScene" path="res://scenes/trade_dialog.tscn" id="9_dialog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/toast.tscn" id="10_toast"]
 
+[ext_resource type="Texture2D" path="res://assets/environments/market_stall.png" id="11_market"]
+
 [node name="GarageSale" type="Node2D"]
 script = ExtResource("1_script")
+
+[node name="Scenery" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Backdrop" type="TextureRect" parent="Scenery"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("11_market")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="World" type="Node2D" parent="."]
 scale = Vector2(2, 2)
 
 [node name="Background" type="Sprite2D" parent="World"]
+visible = false
 texture = ExtResource("2_background")
 centered = false
 
 [node name="Shopkeeper" type="Sprite2D" parent="World"]
-position = Vector2(262, 182)
+position = Vector2(262, 250)
+scale = Vector2(0.09, 0.09)
 texture = ExtResource("5_shopkeeper")
 offset = Vector2(0, -32)
 flip_h = true
 
 [node name="Stall" type="Sprite2D" parent="World"]
+visible = false
 position = Vector2(150, 36)
 texture = ExtResource("3_stall")
 centered = false
@@ -36,20 +55,21 @@ centered = false
 
 [node name="SpawnPoint" type="Marker2D" parent="World/Lane"]
 unique_name_in_owner = true
-position = Vector2(-30, 226)
+position = Vector2(-70, 480)
 
 [node name="CounterPoint" type="Marker2D" parent="World/Lane"]
 unique_name_in_owner = true
-position = Vector2(110, 226)
+position = Vector2(110, 480)
 
 [node name="ExitPoint" type="Marker2D" parent="World/Lane"]
 unique_name_in_owner = true
-position = Vector2(-30, 226)
+position = Vector2(-70, 480)
 
 [node name="Customers" type="Node2D" parent="World"]
 unique_name_in_owner = true
 
 [node name="Foreground" type="Sprite2D" parent="World"]
+visible = false
 position = Vector2(0, 190)
 texture = ExtResource("4_foreground")
 centered = false
@@ -87,7 +107,7 @@ theme_override_constants/separation = 16
 [node name="Logo" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_type_variation = &"LabelHeading"
+theme_type_variation = &"LabelLogo"
 text = "MARKETFLIP"
 
 [node name="DayChip" parent="UI/SafeArea/ScreenMargin/Layout/TopBar" instance=ExtResource("7_chip")]
@@ -97,6 +117,12 @@ layout_mode = 2
 [node name="CashChip" parent="UI/SafeArea/ScreenMargin/Layout/TopBar" instance=ExtResource("7_chip")]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="MenuButton" type="Button" parent="UI/SafeArea/ScreenMargin/Layout/TopBar"]
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 2
+theme_type_variation = &"ButtonTab"
+text = "Menu"
 
 [node name="SceneArea" type="Control" parent="UI/SafeArea/ScreenMargin/Layout"]
 layout_mode = 2
@@ -143,7 +169,7 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"LabelChip"
-text = "Shelf"
+text = "Your Inventory"
 
 [node name="ShelfCount" type="Label" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout/ShelfHeader"]
 unique_name_in_owner = true
@@ -152,7 +178,7 @@ theme_type_variation = &"LabelChip"
 text = "0/0"
 
 [node name="ShelfScroll" type="ScrollContainer" parent="UI/SafeArea/ScreenMargin/Layout/ShelfStrip/ShelfLayout"]
-custom_minimum_size = Vector2(0, 160)
+custom_minimum_size = Vector2(0, 96)
 layout_mode = 2
 vertical_scroll_mode = 0
 

@@ -51,7 +51,8 @@ func _on_trade_opened(negotiation: Negotiation) -> void:
 	var item: ItemInstance = negotiation.profile.item
 	_item_icon.texture = load(item.def.icon) as Texture2D if ResourceLoader.exists(item.def.icon) else null
 	_item_name.text = item.def.name
-	_item_description.text = item.def.description
+	_item_description.text = item.condition.capitalize() + " condition"
+	_item_description.tooltip_text = item.def.description
 	_trend.set_trend(EconomyManager.trend(item.def.category) * PERCENT_PER_UNIT)
 	_set_locked(false)
 	_refresh()
