@@ -14,15 +14,15 @@ const CHARACTER_PATH: String = "res://assets/characters/%s.png"
 ## to bottom, each frame 48x64 on the art grid, drawn facing right.
 const FRAME_SIZE: Vector2i = Vector2i(48, 64)
 const ANIMATIONS: Array[Dictionary] = [
-	{"name": &"walk", "frames": 6, "loop": true},
-	{"name": &"idle", "frames": 4, "loop": true},
-	{"name": &"talk", "frames": 4, "loop": true},
-	{"name": &"happy", "frames": 4, "loop": true},
-	{"name": &"annoyed", "frames": 4, "loop": true},
+	{"name": &"walk", "frames": 6, "loop": true, "fps": 5.0},
+	{"name": &"idle", "frames": 4, "loop": true, "fps": 3.0},
+	{"name": &"talk", "frames": 4, "loop": true, "fps": 4.0},
+	{"name": &"happy", "frames": 4, "loop": true, "fps": 5.0},
+	{"name": &"annoyed", "frames": 4, "loop": true, "fps": 5.0},
 ]
-const ANIMATION_FPS: float = 8.0
+const ANIMATION_FPS: float = 4.0
 ## Art pixels per second.
-const WALK_SPEED: float = 90.0
+const WALK_SPEED: float = 65.0
 const EMOTE_SECONDS: float = 0.7
 
 @export var sheet: Texture2D = null
@@ -57,7 +57,17 @@ func start_trading() -> void:
 	if state != State.AT_COUNTER:
 		return
 	state = State.TRADING
-	_play(&"talk")
+	_play(&"idle")
+
+
+func start_talking() -> void:
+	if state == State.AT_COUNTER or state == State.TRADING:
+		_play(&"talk")
+
+
+func stop_talking() -> void:
+	if state == State.AT_COUNTER or state == State.TRADING:
+		_play(&"idle")
 
 
 ## Walk out to `exit`, mirrored. With `emote` the mood plays first. Emits left
@@ -116,7 +126,8 @@ func _build_frames() -> void:
 	for row: int in ANIMATIONS.size():
 		var animation: StringName = ANIMATIONS[row]["name"]
 		frames.add_animation(animation)
-		frames.set_animation_speed(animation, ANIMATION_FPS)
+		var fps: float = float(ANIMATIONS[row].get("fps", ANIMATION_FPS))
+		frames.set_animation_speed(animation, fps)
 		frames.set_animation_loop(animation, bool(ANIMATIONS[row]["loop"]))
 		for column: int in int(ANIMATIONS[row]["frames"]):
 			var frame: AtlasTexture = AtlasTexture.new()

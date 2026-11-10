@@ -67,7 +67,8 @@ func _build_frames() -> void:
 	for row: int in ANIMATIONS.size():
 		var animation: StringName = ANIMATIONS[row]["name"]
 		frames.add_animation(animation)
-		frames.set_animation_speed(animation, ANIMATION_FPS)
+		var fps: float = float(ANIMATIONS[row].get("fps", ANIMATION_FPS))
+		frames.set_animation_speed(animation, fps)
 		frames.set_animation_loop(animation, bool(ANIMATIONS[row]["loop"]))
 		_hand_frames[animation] = []
 		for column: int in int(ANIMATIONS[row]["frames"]):

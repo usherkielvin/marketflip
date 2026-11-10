@@ -28,6 +28,11 @@ var _disabled_before_busy: bool = false
 
 func _ready() -> void:
 	_apply_look()
+	pressed.connect(_on_pixel_button_pressed)
+
+
+func _on_pixel_button_pressed() -> void:
+	SoundService.play_click()
 
 
 func _notification(what: int) -> void:

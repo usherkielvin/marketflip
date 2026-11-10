@@ -71,6 +71,9 @@ func _ready() -> void:
 	_screens.attach_tabs($UI/SafeArea/ScreenMargin/Layout)
 	_screens.session_requested.connect(start_session)
 	$UI/SafeArea/ScreenMargin/Layout/TopBar/MenuButton.pressed.connect(_screens.show_menu)
+	$UI/SafeArea/ScreenMargin/Layout/TopBar/MenuButton.pressed.connect(SoundService.play_click)
+	_bubble.speech_started.connect(_on_speech_started)
+	_bubble.speech_completed.connect(_on_speech_completed)
 	$UI/SafeArea.hide()
 
 
@@ -145,6 +148,16 @@ func _on_customer_ready(profile: CustomerProfile) -> void:
 func _on_customer_arrived() -> void:
 	_bubble.say(_profile.line(LINE_GREET))
 	TradingManager.open_trade(_profile)
+
+
+func _on_speech_started() -> void:
+	if _actor != null:
+		_actor.start_talking()
+
+
+func _on_speech_completed() -> void:
+	if _actor != null:
+		_actor.stop_talking()
 
 
 func _on_trade_opened(_negotiation: Negotiation) -> void:

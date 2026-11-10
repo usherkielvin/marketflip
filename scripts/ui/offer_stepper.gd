@@ -76,6 +76,7 @@ func _refresh() -> void:
 
 
 func _on_hold_started(direction: int) -> void:
+	SoundService.play_click()
 	_hold_direction = direction
 	_repeats = 0
 	set_value(_value + direction * _step)
@@ -83,6 +84,7 @@ func _on_hold_started(direction: int) -> void:
 
 
 func _on_hold_tick() -> void:
+	SoundService.play_click()
 	_repeats += 1
 	var steps: int = FAST_STEPS if _repeats > FAST_AFTER_REPEATS else 1
 	set_value(_value + _hold_direction * steps * _step)

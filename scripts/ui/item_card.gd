@@ -39,4 +39,5 @@ func uid() -> String:
 
 
 func _on_pressed() -> void:
+	SoundService.play_click()
 	tapped.emit(_uid)

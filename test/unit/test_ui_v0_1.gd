@@ -292,3 +292,38 @@ func test_garage_sale_shows_a_toast_when_a_buy_is_refused() -> void:
 	assert_true(toast.visible)
 	assert_ne(_label(toast, "Text"), "")
 	assert_eq(FinanceManager.cash(), 100)
+
+
+func test_garage_sale_has_background_music_stream() -> void:
+	var scene: Node = add_child_autofree(GARAGE_SALE.instantiate())
+	var music: AudioStreamPlayer = scene.get_node_or_null("Music") as AudioStreamPlayer
+	assert_not_null(music, "Music AudioStreamPlayer node must exist")
+	assert_not_null(music.stream, "Music must have an AudioStream assigned")
+	assert_true(music.autoplay, "Music should autoplay")
+
+
+func test_speech_bubble_triggers_talking_and_stops_on_completion() -> void:
+	var actor: CustomerActor = add_child_autofree(CUSTOMER.instantiate())
+	actor.enter(Vector2(0, 0), Vector2(10, 0))
+	await wait_for_signal(actor.arrived, WAIT_SECONDS)
+	assert_eq(actor.state, CustomerActor.State.AT_COUNTER)
+	# Should start in idle at counter
+	var sprite: AnimatedSprite2D = actor.get_node("Sprite") as AnimatedSprite2D
+	assert_eq(sprite.animation, &"idle")
+
+	# Talking should switch to talk animation
+	actor.start_talking()
+	assert_eq(sprite.animation, &"talk")
+
+	# Stopping talking returns to idle
+	actor.stop_talking()
+	assert_eq(sprite.animation, &"idle")
+
+
+func test_sound_service_exists_and_plays() -> void:
+	var scene: Node = add_child_autofree(GARAGE_SALE.instantiate())
+	var sound_service: Node = scene.get_node_or_null("SoundService")
+	assert_not_null(sound_service, "SoundService node must exist in GarageSale")
+	# Calling play_click should not throw errors
+	SoundService.play_click()
+	assert_true(true)

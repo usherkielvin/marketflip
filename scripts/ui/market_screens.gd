@@ -105,6 +105,7 @@ func attach_tabs(parent: VBoxContainer) -> void:
 		tab.theme_type_variation = &"ButtonNavigation"
 		tab.custom_minimum_size.y = 88
 		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.pressed.connect(SoundService.play_click)
 		_tabs.add_child(tab)
 		if title == "Inventory":
 			_inventory_tab = tab
