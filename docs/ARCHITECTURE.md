@@ -1,76 +1,272 @@
 # MARKETFLIP: Architecture
 
-> DRAFT. Names follow the user's folder layout. **TBD** items go to the Fable planning pass.
+> Status: approved plan (2026-11-10). Nothing here is implemented yet. Godot 4.7.2 is installed at `D:\Godot_v4.7.2-stable_win64_console.exe` (D14), but no engine-specific detail in this document (setting names, command-line flags, the Android export) has been run against it. Milestone 0 confirms them.
 
-## Tech stack
+## 1. Tech stack
 
 | Component | Choice |
 |---|---|
-| Engine | Godot 4.7.2 |
-| Language | GDScript |
-| Renderer | Compatibility (GL) |
-| Maps | TileMapLayer (if top-down; **TBD**) |
-| Character animation | AnimatedSprite2D |
-| UI and dialogue | Control nodes |
-| Customer AI | Finite-state machines |
-| Market simulation | Custom GDScript |
+| Engine | Godot 4.7.2, Compatibility renderer |
+| Language | GDScript with static typing everywhere |
+| Characters | AnimatedSprite2D with sprite sheets |
+| Scene backdrop | Layered Sprite2D. TileMapLayer is not needed for a fixed side-view stall (P1) |
+| UI | Control nodes, one shared Theme resource |
+| Customer behavior | Small enum state machines |
+| Simulation | Plain GDScript, seeded random streams |
+| Data | JSON files in `data/` |
 | Saves | JSON in `user://` |
-| Audio | AudioStreamPlayer |
-| Pixel art | Aseprite (user-made; placeholders until then) |
-| Android | Android SDK + Gradle, export preset in `android/` |
-| Tests | GUT 9.x headless (**TBD**: confirm tool) |
-| VCS | Git (local); GitHub remote **TBD** |
+| Audio | AudioStreamPlayer, one music bus and one sound bus |
+| Art | Aseprite, exported as sprite sheets |
+| Tests | GUT, development only, excluded from the Android export (P3) |
+| Version control | Git, GitHub remote when the owner creates one |
 
-## Mobile settings
+Dependencies are limited to GUT. No other plugins, no event-bus library, no dialogue plugin, no state-machine addon.
 
-Portrait 9:16, design resolution 720x1280, nearest-neighbor filtering, 2D physics only (no 3D), 60 FPS target tested on real devices, minimal lighting, no internet, sprite sheets and reusable scenes, responsive UI (`canvas_items` stretch, `expand` aspect, Control anchors). Touch targets sized for fingers.
-
-## Folder layout
+## 2. Layering rule
 
 ```
-MARKETFLIP/
+Scenes and UI scripts   display state, play animation, forward input
+        │ call methods on, and connect to signals of
+        ▼
+Managers (autoloads)    own game state, enforce rules, emit signals
+        │ use
+        ▼
+Models (RefCounted)     data classes and pure rule code, no nodes
+        │ read
+        ▼
+Data (JSON)             items, customer types, events, balance, story
+```
+
+- Nothing below a line knows about anything above it. Managers never reference a scene or a UI node. Models never reference a manager.
+- The whole game can run headless: tests drive managers directly and never need a scene.
+- Scenes never change state by themselves. They call a manager method and redraw when a signal arrives.
+
+## 3. Folder and file structure
+
+```
+marketflip/
 ├── project.godot
-├── scenes/      main_menu, garage_sale, customer, trade_dialog, inventory, daily_summary (.tscn)
-├── scripts/     game_manager, customer_manager, trading_manager, inventory_manager,
-│                economy_manager, finance_manager, save_manager (.gd); story_manager TBD
-├── data/        items.json, customer_types.json, market_events.json
-├── assets/      characters, items, environments, ui, audio
-├── test/unit/   GUT tests
-├── android/     export preset and build notes
-└── docs/        design documents
+├── CLAUDE.md, AGENTS.md, README.md
+├── scenes/
+│   ├── main_menu.tscn
+│   ├── story_scene.tscn
+│   ├── garage_sale.tscn
+│   ├── customer.tscn
+│   ├── trade_dialog.tscn
+│   ├── inventory.tscn
+│   ├── trends.tscn
+│   ├── supplies.tscn
+│   ├── goals.tscn
+│   ├── daily_summary.tscn
+│   └── ui/                      reusable components (see DESIGN_SYSTEM.md)
+├── scripts/
+│   ├── game_manager.gd          autoloads, one per system
+│   ├── customer_manager.gd
+│   ├── trading_manager.gd
+│   ├── inventory_manager.gd
+│   ├── economy_manager.gd
+│   ├── finance_manager.gd
+│   ├── story_manager.gd
+│   ├── save_manager.gd
+│   ├── models/                  pure typed classes
+│   │   ├── money.gd
+│   │   ├── item_def.gd
+│   │   ├── item_instance.gd
+│   │   ├── customer_profile.gd
+│   │   ├── negotiation.gd
+│   │   ├── market_event.gd
+│   │   ├── data_loader.gd
+│   │   └── rng_streams.gd
+│   ├── actors/
+│   │   ├── customer_actor.gd
+│   │   └── shopkeeper.gd
+│   └── ui/                      one script per scene or component
+├── data/
+│   ├── items.json               item definitions and defect definitions
+│   ├── customer_types.json      archetypes and their dialogue lines
+│   ├── market_events.json
+│   ├── balance.json             every tuning constant
+│   └── story.json               chapters, bills, dialogue, tutorial steps
+├── assets/
+│   ├── characters/  items/  environments/  ui/  audio/
+├── test/
+│   ├── unit/                    one test file per model and manager
+│   └── sim/                     economy balance simulation
+├── tools/
+│   └── check.ps1                import the project, then run all tests
+├── android/                     export notes; keystores are never committed
+└── docs/
 ```
 
-## Systems
+This keeps the owner's layout and adds four things: `story_manager.gd`, subfolders under `scripts/`, the `balance.json` and `story.json` data files, and scenes for the Trends, Supplies, Goals and story screens (P4).
 
-| System | Responsibility | Priority |
+## 4. Managers
+
+All eight are autoloads. Each has `reset(run_seed: int) -> void`, `to_dict() -> Dictionary` and `from_dict(data: Dictionary) -> void`.
+
+| Manager | Owns | Key methods | Signals |
+|---|---|---|---|
+| `GameManager` | State machine, day, chapter, REP, shop level | `new_game()`, `continue_game()`, `open_day()`, `close_day()`, `next_day()` | `state_changed(state)`, `day_started(day)`, `day_ended(day, summary)`, `reputation_changed(rep, level)` |
+| `CustomerManager` | Today's queue, archetype data | `has_next()`, `next_customer() -> CustomerProfile`, `customers_left() -> int` | `customer_ready(profile)`, `queue_empty()` |
+| `TradingManager` | The one open negotiation | `open_trade(profile)`, `inspect()`, `accept()`, `counter(price)`, `pass_trade()` | `trade_opened(n)`, `trade_updated(n, reaction)`, `trade_closed(n, outcome)`, `inspection_done(found_defect)`, `action_refused(reason)` |
+| `InventoryManager` | Shelf items, capacity | `add(item) -> bool`, `remove(uid)`, `set_asking_price(uid, price)`, `items()`, `is_full()` | `inventory_changed()` |
+| `EconomyManager` | Demand per category, events, history | `demand(category)`, `trend(category)`, `apparent_value(item)`, `true_value(item)`, `advance_day()` | `market_updated()`, `event_announced(event)`, `event_started(event)`, `event_ended(event)` |
+| `FinanceManager` | Cash, debt, bills, ledger | `can_afford(amount)`, `spend(amount, type) -> bool`, `earn(amount, type)`, `pay_bill(id) -> bool`, `end_of_day()` | `cash_changed(cash)`, `bill_paid(bill)`, `bill_overdue(bill)` |
+| `StoryManager` | Chapter script, flags, goals | `start_chapter(n)`, `scripted_customer(day, index)`, `current_goal()` | `story_requested(scene_id)`, `goal_updated(goal)`, `chapter_completed(chapter)` |
+| `SaveManager` | Reading and writing files | `has_save()`, `save_game()`, `load_game() -> bool`, `save_checkpoint(chapter)`, `load_checkpoint(chapter)`, `delete_save()` | `saved()`, `load_failed(reason)` |
+
+Allowed calls between managers (a manager may only call those to its right):
+
+`GameManager` → all. `TradingManager` → `InventoryManager`, `FinanceManager`, `EconomyManager`. `CustomerManager` → `InventoryManager`, `FinanceManager`, `EconomyManager`, `StoryManager` (read only). `SaveManager` → all, but only through `to_dict` and `from_dict`. The rest call no one.
+
+## 5. Models
+
+| Class | Role |
+|---|---|
+| `Money` | `format(pesos: int) -> String` giving `₱12,000`, and `nice(value: float) -> int` rounding |
+| `ItemDef` | One row of `items.json` |
+| `ItemInstance` | `uid`, `def`, `condition`, `defect_id`, `defect_known`, `inspected`, `cost_paid`, `asking_price`, `day_acquired` |
+| `CustomerProfile` | Archetype ID, intent, item, opening price, hidden limit, patience, concession, budget, sprite, lines, `trade_id` |
+| `Negotiation` | The rules in GAME_DESIGN section 6. Holds `price`, `patience`, `state` (`OPEN`, `DEAL`, `WALKED`, `PASSED`). Methods `accept()`, `counter(p) -> Reaction`, `pass_trade()`, `apply_inspection(true_value)`. Does nothing once the state is not `OPEN` |
+| `MarketEvent` | One row of `market_events.json` |
+| `DataLoader` | Reads and validates every JSON file. A missing key, wrong type or out-of-range value is a load error with the file and field named |
+| `RngStreams` | `for_customer(run_seed, day, index)` and `for_market(run_seed, day)` return seeded generators |
+
+## 6. Determinism
+
+No random state is saved. Every random result is regenerated from `(run_seed, day, index, stream)`. This makes tests repeatable, makes a resumed day identical to the interrupted one, and removes the incentive to reload for a better customer.
+
+## 7. Scene and node trees
+
+### `garage_sale.tscn`
+
+```
+GarageSale (Node2D)                     garage_sale.gd
+├── World (Node2D)                      scaled 2x, anchored to the top of the screen
+│   ├── Background (Sprite2D)           painted taller than the screen for tall phones
+│   ├── Stall (Sprite2D)
+│   ├── Shopkeeper (AnimatedSprite2D)   shopkeeper.gd
+│   ├── Lane (Node2D)
+│   │   ├── SpawnPoint (Marker2D)
+│   │   ├── CounterPoint (Marker2D)
+│   │   └── ExitPoint (Marker2D)
+│   ├── Customers (Node2D)              customer.tscn instances, at most 1 in the prototype
+│   └── Foreground (Sprite2D)           plants and props drawn in front
+├── Music (AudioStreamPlayer)
+└── UI (CanvasLayer)
+    ├── SafeArea (MarginContainer)      margins set from the display safe area
+    │   └── Layout (VBoxContainer)
+    │       ├── TopBar                  logo, DayChip, CashChip, pause button
+    │       ├── ShopLevelBar
+    │       ├── SceneArea (Control)     expands; holds the SpeechBubble
+    │       ├── PanelSlot (Control)     DayPrompt or TradeDialog
+    │       ├── ShelfStrip              ItemCard list
+    │       └── TabBar
+    ├── ScreenLayer (Control)           Inventory, Trends, Supplies, Goals, DailySummary
+    └── ModalLayer (Control)            DialogueBox, ConfirmDialog, Toast, PausePanel
+```
+
+### `customer.tscn`
+
+```
+Customer (Node2D)                       customer_actor.gd, states from GAME_FLOW section 5
+├── Sprite (AnimatedSprite2D)           walk, idle, talk, happy, annoyed
+└── MoodIcon (Sprite2D)
+```
+
+### `trade_dialog.tscn`
+
+```
+TradeDialog (PanelContainer)            trade_dialog.gd
+└── VBox
+    ├── Header (Label)                  "Trade Offer"
+    ├── ItemRow                         ItemIcon, name, description, InspectButton, TrendBadge
+    ├── PriceRow                        CustomerPrice | OfferStepper | EstimatedValue
+    └── ActionRow                       AcceptButton, CounterButton, PassButton
+```
+
+The other screens are a header, a scrolling list of rows and a close button; their trees are left to the implementer within the component set in DESIGN_SYSTEM.md.
+
+### One trade, end to end
+
+1. `garage_sale.gd` hears `customer_ready(profile)`, instances `customer.tscn` and starts the walk-in.
+2. The actor reaches the counter. `garage_sale.gd` calls `TradingManager.open_trade(profile)`.
+3. `trade_dialog.gd` hears `trade_opened` and fills itself in. Button taps call `inspect()`, `accept()`, `counter(price)` or `pass_trade()`.
+4. On a deal, `TradingManager` moves cash through `FinanceManager`, moves the item through `InventoryManager`, records the trade ID as settled, and emits `trade_closed`. `GameManager` hears it, updates REP and calls `SaveManager.save_game()`.
+5. `garage_sale.gd` hears `trade_closed`, plays the leave animation, frees the actor and asks `CustomerManager` for the next customer.
+
+## 8. Data formats
+
+```json
+// items.json
+{ "defects": { "sticky_shutter": { "name": "Sticky shutter", "value_mult": 0.6 } },
+  "items": [ { "id": "film_camera", "name": "Used Film Camera", "category": "electronics",
+               "base_value": 2200, "rarity": "common", "min_level": 1,
+               "icon": "res://assets/items/film_camera.png",
+               "description": "A working film camera with minor wear.",
+               "defects": ["sticky_shutter", "lens_fungus"] } ] }
+
+// customer_types.json (one entry)
+{ "id": "desperate_seller", "name": "Desperate Seller", "weight": 3, "min_chapter": 2,
+  "sell": { "ask_factor": [0.75, 0.90], "limit_factor": [0.45, 0.60], "defect_chance": 0.25 },
+  "patience": [2, 3], "concession": [0.45, 0.65], "sprite": "customer_a",
+  "lines": { "greet": [], "insulted": [], "far": [], "close": [], "deal": [], "walk": [] } }
+
+// market_events.json (one entry)
+{ "id": "brownout_season", "title": "Brownout season", "text": "Everyone wants a fan.",
+  "category": "appliances", "multiplier": 1.3, "duration_days": 3, "weight": 2, "min_day": 3 }
+```
+
+JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every money, day and count value to `int` explicitly.
+
+## 9. Save system
+
+- `user://save.json`, one slot (P10). Settings are separate in `user://settings.json`.
+- Contents: `version`, `run_seed`, `day`, `chapter`, `customers_served_today`, `last_settled_trade_id`, then one block per manager from `to_dict()`.
+- Writing: write `save.tmp`, then replace `save.json`, keeping the previous file as `save.bak`. A crash mid-write cannot destroy the save.
+- Loading: if `save.json` fails to parse or validate, try `save.bak`. If both fail, report no save.
+- `version` starts at 1. A newer unknown version is refused. Older versions are upgraded by small migration functions as the format changes.
+- Checkpoints: a copy of the save at the start of each chapter, `user://checkpoint_ch1.json` and so on.
+- Triggers: after each settled trade, at day end, on app pause, on quitting to the menu.
+
+## 10. Coding standards
+
+- Every variable, parameter and return value is typed. The project setting that reports untyped declarations is raised to an error.
+- `class_name` on every model. Signals are declared with typed parameters.
+- No tuning number in code. Read it from `balance.json`.
+- All money is `int`. All display goes through `Money.format`.
+- No `get_node` across scene boundaries. Scenes expose methods and signals.
+- No physics bodies, no 3D nodes, no network classes.
+
+## 11. Android strategy
+
+| Area | Plan |
+|---|---|
+| Display | Design size 720x1280, portrait locked, stretch mode `canvas_items`, aspect `expand`. UI anchors to top and bottom, the scene area absorbs extra height. 9:16 is the target (D15); taller phones up to 9:21 must still lay out correctly |
+| Safe areas | Top bar margin taken from the display safe area so notches and punch-holes never cover it |
+| Pixel art | Nearest filtering, no mipmaps, lossless import. World art drawn on a 360x640 grid and shown at 2x (P12). On screens whose width is not a multiple of 360, pixels are slightly uneven; accepted |
+| Performance | 60 FPS target. One background, one stall, at most a few animated sprites, no lights, no shaders beyond defaults, movement by tween. A low-end test phone must hold 60 FPS, with 30 as the documented floor |
+| Memory and size | Sprite sheets, compressed OGG music, short WAV effects. Target install size under 60 MB |
+| Input | Touch only. Targets at least 88 design pixels tall. Android back opens the pause panel |
+| Lifecycle | Autosave when the app is paused or backgrounded. Resume lands in the same state |
+| Builds | Debug APK for testing on a phone from Milestone 0 onward. The MVP deliverable is an APK installed directly on the phone (D13). Standard export templates; a custom Gradle build is not needed because no Android plugins are used |
+| Identity | App name `MarketFlip`, developer `UP Softwares`, package `com.upsoftwares.marketflip` (D17) |
+| Architectures | arm64-v8a and armeabi-v7a so older phones are covered |
+| Export contents | `test/`, `addons/gut/`, `docs/` and `tools/` are excluded |
+| Google Play | After the MVP. The game collects no data, shows no ads and needs no permissions. A signed AAB, the target API level, tester requirements for new developer accounts and the privacy policy requirement are checked against the current Play rules when that work starts |
+
+## 12. Technical risks
+
+| # | Risk | Mitigation |
 |---|---|---|
-| Game Manager | Day, time, game state, progression | Core |
-| Customer Manager | NPC spawning, movement, behavior | Core |
-| Trading Manager | Offers, counteroffers, transactions | Core |
-| Inventory Manager | Item ownership, condition, pricing | Core |
-| Economy Manager | Market value, supply and demand, events | Core |
-| Finance Manager | Cash, profit, expenses, medical bills | Core |
-| Save Manager | Save and resume | Core |
-| Story Manager | Dialogue, goals, narrative events | Core (file TBD) |
-| Store Upgrade Manager | Shop improvements, unlocks | Later |
-| Achievements | Extra challenges | Optional, skipped |
-
-## Conventions
-
-- Managers are autoloads that communicate by signals, not by reaching into each other's internals. **TBD:** exact signal list (for example `cash_changed`, `day_started`, `day_ended`, `deal_settled`).
-- Rules logic (negotiation, pricing, market drift, validation) must not reference nodes or scenes, so it is testable headless. Scenes only display state and forward input.
-- All randomness uses a seedable `RandomNumberGenerator` owned by the manager, so tests are deterministic.
-- Money is `int` pesos. Formatting goes through one helper.
-- Data (items, customer types, market events) lives in JSON under `data/`; loaded once by the owning manager. Tuning numbers belong there, not in code.
-
-## Save format
-
-`user://save.json`, with `version`, `cash`, `day`, `chapter`, inventory entries, market state, finance state. Missing, corrupt, or unknown-version files fall back to a new run without crashing. v0.1 acceptance depends on this.
-
-## Testing
-
-Each task ships with a headless test: `godot --headless -s addons/gut/gut_cmdln.gd`. Required early tests: cannot buy without enough cash; purchase never processed twice; counteroffers follow valid rules; cash and inventory survive save/reload. Manual checks in the Godot editor and on an Android phone cover look and feel.
-
-## Open architecture questions
-
-Side view vs top-down; Story Manager and intro placement; exact signal contracts; negotiation and market formulas; whether Android export is APK-only or Play Console.
+| 1 | No detail here has been run against Godot 4.7.2, and the Android export requirements are not yet set up | Milestone 0 proves import, tests and export before any gameplay work |
+| 2 | GUT may not have a release that supports 4.7.2 | Check in Milestone 0. Fallback: a small in-repo test runner script; the tests only need assertions |
+| 3 | The chosen pixel font may lack the `₱` glyph | Verify in Milestone 0. Fallback: add a second font that has it as a fallback font |
+| 4 | Art workload for one person | Placeholder art until the loop is fun. Side view needs one walk cycle per character. Customer variety comes from palette swaps |
+| 5 | Scene files merge badly | Only Claude Code edits `.tscn` files. One branch per task. See AGENTS.md |
+| 6 | The economy is too easy or impossible | All numbers in `balance.json`. Automated bot simulation in Milestone 4 |
+| 7 | Save corruption or format changes | Atomic writes, backup file, version field, tests for corrupt and missing files |
+| 8 | Google Play requirements could delay a store release | Not on the MVP path: the deliverable is an APK on a phone (D13). Play release is planned after the MVP |
+| 9 | Scope creep | Prototype scope is fixed in GAME_DESIGN section 12. ROADMAP has a cut list |
+| 10 | Low-end phone performance | First APK in Milestone 0, a device check at the end of every milestone |
+| 11 | Agents writing code for the wrong Godot version | Every task ends with a headless import and test run. Agents consult current Godot documentation, not memory |
