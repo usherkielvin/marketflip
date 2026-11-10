@@ -6,6 +6,21 @@ config_version=5
 config/name="Marketflip"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
+[autoload]
+
+GameManager="*res://scripts/game_manager.gd"
+CustomerManager="*res://scripts/customer_manager.gd"
+TradingManager="*res://scripts/trading_manager.gd"
+InventoryManager="*res://scripts/inventory_manager.gd"
+EconomyManager="*res://scripts/economy_manager.gd"
+FinanceManager="*res://scripts/finance_manager.gd"
+StoryManager="*res://scripts/story_manager.gd"
+SaveManager="*res://scripts/save_manager.gd"
+
+[debug]
+
+gdscript/warnings/untyped_declaration=2
+
 [display]
 
 window/size/viewport_width=720
