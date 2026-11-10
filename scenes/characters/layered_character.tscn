@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/actors/character_appearance.gd" id="appearance"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/visitor.svg" id="body"]
+[ext_resource type="Texture2D" path="res://assets/characters/faces/neutral.svg" id="neutral"]
+
+[node name="CharacterArt" type="Sprite3D"]
+pixel_size = 0.0057
+offset = Vector2(0, 200)
+texture = ExtResource("body")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+script = ExtResource("appearance")
+
+[node name="Face" type="Sprite3D" parent="."]
+position = Vector3(0, 0, 0.018)
+pixel_size = 0.0057
+offset = Vector2(0, 200)
+texture = ExtResource("neutral")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+render_priority = 1

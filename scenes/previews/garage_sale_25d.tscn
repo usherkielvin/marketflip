@@ -1,0 +1,2897 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/garage.svg" id="garage"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/tree.svg" id="tree"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/bush.svg" id="bush"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/seller.svg" id="seller"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/visitor.svg" id="visitor"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/visitor_sage.svg" id="visitor_sage"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/visitor_blue.svg" id="visitor_blue"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/sale_sign.svg" id="sale_sign"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/plant.svg" id="plant"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/table_goods.svg" id="table_goods"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/shadow.svg" id="shadow"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_camera.svg" id="item_camera"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_books.svg" id="item_books"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_radio.svg" id="item_radio"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_vase.svg" id="item_vase"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_lamp.svg" id="item_lamp"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_fan.svg" id="item_fan"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_records.svg" id="item_records"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_teapot.svg" id="item_teapot"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_clock.svg" id="item_clock"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_basket.svg" id="item_basket"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_game.svg" id="item_game"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_cooker.svg" id="item_cooker"]
+
+[ext_resource type="Script" path="res://scripts/scenery_preview.gd" id="controls"]
+
+[ext_resource type="Script" path="res://scripts/preview_customer.gd" id="walker"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/yard_sale_hud.tscn" id="sale_hud"]
+
+[ext_resource type="Script" path="res://scripts/street_walker.gd" id="street_walker"]
+
+[ext_resource type="Script" path="res://scripts/street_vehicle.gd" id="street_vehicle"]
+
+[ext_resource type="PackedScene" path="res://scenes/environments/player_home.tscn" id="player_home"]
+
+[ext_resource type="PackedScene" path="res://scenes/environments/neighborhood_backdrop.tscn" id="backdrop"]
+
+[ext_resource type="PackedScene" path="res://scenes/characters/layered_character.tscn" id="layered_art"]
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.5608, 0.6118, 0.4745, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="earth"]
+albedo_color = Color(0.4, 0.3725, 0.2863, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="path"]
+albedo_color = Color(0.7765, 0.7176, 0.5608, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.5451, 0.4392, 0.3137, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="fence"]
+albedo_color = Color(0.7725, 0.7098, 0.5529, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.2902, 0.3647, 0.3137, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.6667, 0.6392, 0.5412, 1)
+roughness = 1.0
+
+[sub_resource type="Environment" id="YardEnvironment"]
+background_mode = 1
+background_color = Color(0.65, 0.76, 0.72, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.91, 0.92, 0.85, 1)
+ambient_light_energy = 0.4
+tonemap_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="WarmPath"]
+albedo_color = Color(0.6784, 0.5098, 0.3765, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TableTop"]
+albedo_color = Color(0.7647, 0.6392, 0.4588, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="TableTrim"]
+albedo_color = Color(0.4549, 0.3569, 0.2588, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Ground_EarthBaseMesh"]
+material = SubResource("earth")
+size = Vector3(14, 0.6, 22)
+
+[sub_resource type="BoxMesh" id="Ground_LawnMesh"]
+material = SubResource("grass")
+size = Vector3(14, 0.04, 22)
+
+[sub_resource type="BoxMesh" id="Ground_CustomerAisleMesh"]
+material = SubResource("WarmPath")
+size = Vector3(3.5, 0.04, 16.6)
+
+[sub_resource type="BoxMesh" id="Ground_EntranceWalkMesh"]
+material = SubResource("WarmPath")
+size = Vector3(14, 0.04, 2)
+
+[sub_resource type="BoxMesh" id="Ground_GarageApronMesh"]
+material = SubResource("stone")
+size = Vector3(7, 0.05, 2.4)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket0Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket1Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket2Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket3Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket4Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket5Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket6Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket7Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket8Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket9Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket10Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket11Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket12Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket13Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket14Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket15Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket16Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket17Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket18Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket19Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket20Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket21Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket22Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftPicket23Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_LeftRail0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.13, 0.12, 19)
+
+[sub_resource type="BoxMesh" id="Fence_LeftRail1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.13, 0.12, 19)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket0Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket1Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket2Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket3Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket4Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket5Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket6Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket7Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket8Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket9Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket10Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket11Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket12Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket13Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket14Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket15Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket16Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket17Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket18Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket19Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket20Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket21Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket22Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightPicket23Mesh"]
+material = SubResource("fence")
+size = Vector3(0.12, 1.1, 0.23)
+
+[sub_resource type="BoxMesh" id="Fence_RightRail0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.13, 0.12, 19)
+
+[sub_resource type="BoxMesh" id="Fence_RightRail1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.13, 0.12, 19)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_CamerasAndRadios_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_BooksAndRecords_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_HomeAndTea_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_LightingAndClocks_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_FansAndCookers_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_TopMesh"]
+material = SubResource("TableTop")
+size = Vector3(3.1, 0.18, 2.0)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_FrontApronMesh"]
+material = SubResource("TableTrim")
+size = Vector3(3.0, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_Leg0Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_Leg1Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_Leg2Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="BoxMesh" id="DisplayTables_GamesAndBaskets_Leg3Mesh"]
+material = SubResource("wood")
+size = Vector3(0.14, 0.96, 0.14)
+
+[sub_resource type="Curve3D" id="BrowsingLoop"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -18.0, 0.08, 9.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -6.0, 0.08, 9.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.65, 0.08, 9.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.65, 0.08, 8.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.9, 0.08, 7.7, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.25, 0.08, 5.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.8, 0.08, 3.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.25, 0.08, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.8, 0.08, -0.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.25, 0.08, -3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.7, 0.08, -4.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.08, -5.3, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.08, -4.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.25, 0.08, -3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.08, -0.9, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.25, 0.08, 1.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.8, 0.08, 3.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.25, 0.08, 5.2, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.9, 0.08, 7.7, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.65, 0.08, 8.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.65, 0.08, 9.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 6.0, 0.08, 9.8, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 18.0, 0.08, 9.8),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 23
+
+[sub_resource type="SystemFont" id="PreviewFont"]
+font_names = PackedStringArray("Segoe UI", "Arial")
+
+[sub_resource type="Theme" id="PreviewTheme"]
+default_font = SubResource("PreviewFont")
+default_font_size = 18
+Label/colors/font_color = Color(0.95, 0.89, 0.74, 1)
+Label/colors/font_shadow_color = Color(0.12, 0.18, 0.16, 1)
+Label/constants/shadow_offset_x = 1
+Label/constants/shadow_offset_y = 2
+
+[sub_resource type="StandardMaterial3D" id="Street_asphalt"]
+albedo_color = Color(0.25, 0.30, 0.29, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_concrete"]
+albedo_color = Color(0.62, 0.65, 0.59, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_curb"]
+albedo_color = Color(0.79, 0.78, 0.67, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_paint"]
+albedo_color = Color(0.87, 0.84, 0.65, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_metal"]
+albedo_color = Color(0.25, 0.34, 0.31, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_glass"]
+albedo_color = Color(0.38, 0.55, 0.57, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_yellow"]
+albedo_color = Color(0.75, 0.55, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_teal"]
+albedo_color = Color(0.3, 0.48, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_tire"]
+albedo_color = Color(0.17, 0.22, 0.21, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_wall"]
+albedo_color = Color(0.7, 0.65, 0.5, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_roof"]
+albedo_color = Color(0.49, 0.34, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Street_light"]
+albedo_color = Color(0.95, 0.83, 0.5, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="Street_RoadMesh"]
+material = SubResource("Street_asphalt")
+size = Vector3(44, 0.08, 7.8)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash0Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash1Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash2Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash3Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash4Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash5Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash6Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash7Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash8Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash9Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash10Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash11Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash12Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash13Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_CenterDash14Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(1.5, 0.016, 0.11)
+
+[sub_resource type="BoxMesh" id="Street_NearSidewalkMesh"]
+material = SubResource("Street_concrete")
+size = Vector3(44, 0.1, 2.6)
+
+[sub_resource type="BoxMesh" id="Street_NearCurbMesh"]
+material = SubResource("Street_curb")
+size = Vector3(44, 0.2, 0.22)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint0Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint1Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint2Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint3Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint4Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint5Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint6Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint7Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint8Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint9Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint10Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint11Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint12Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint13Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint14Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint15Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint16Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint17Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint18Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint19Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint20Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_NearJoint21Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarSidewalkMesh"]
+material = SubResource("Street_concrete")
+size = Vector3(44, 0.1, 2.6)
+
+[sub_resource type="BoxMesh" id="Street_FarCurbMesh"]
+material = SubResource("Street_curb")
+size = Vector3(44, 0.2, 0.22)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint0Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint1Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint2Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint3Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint4Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint5Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint6Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint7Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint8Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint9Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint10Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint11Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint12Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint13Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint14Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint15Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint16Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint17Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint18Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint19Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint20Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_FarJoint21Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.025, 0.008, 2.55)
+
+[sub_resource type="BoxMesh" id="Street_Crossing0Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing1Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing2Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing3Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing4Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing5Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing6Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_Crossing7Mesh"]
+material = SubResource("Street_paint")
+size = Vector3(2.4, 0.016, 0.48)
+
+[sub_resource type="BoxMesh" id="Street_GateConnectionMesh"]
+material = SubResource("Street_concrete")
+size = Vector3(3.5, 0.035, 1.5)
+
+[sub_resource type="BoxMesh" id="Street_LampPole0Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.12, 4, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_LampArm0Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.8, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_LampHousing0Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.48, 0.22, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_LampGlass0Mesh"]
+material = SubResource("Street_light")
+size = Vector3(0.38, 0.05, 0.3)
+
+[sub_resource type="BoxMesh" id="Street_LampPole1Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.12, 4, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_LampArm1Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.8, 0.12, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_LampHousing1Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.48, 0.22, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_LampGlass1Mesh"]
+material = SubResource("Street_light")
+size = Vector3(0.38, 0.05, 0.3)
+
+[sub_resource type="BoxMesh" id="Street_BenchSeat0Mesh"]
+material = SubResource("Street_wall")
+size = Vector3(2.1, 0.15, 0.65)
+
+[sub_resource type="BoxMesh" id="Street_BenchBack0Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(2.1, 0.65, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_BenchLeg00Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.1, 0.55, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_BenchLeg01Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.1, 0.55, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_BenchSeat1Mesh"]
+material = SubResource("Street_wall")
+size = Vector3(2.1, 0.15, 0.65)
+
+[sub_resource type="BoxMesh" id="Street_BenchBack1Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(2.1, 0.65, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_BenchLeg10Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.1, 0.55, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_BenchLeg11Mesh"]
+material = SubResource("Street_metal")
+size = Vector3(0.1, 0.55, 0.4)
+
+[sub_resource type="BoxMesh" id="Street_HouseWall0Mesh"]
+material = SubResource("Street_wall")
+size = Vector3(5.6, 3.5, 8)
+
+[sub_resource type="BoxMesh" id="Street_HouseRoof0Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(6.1, 0.35, 8.5)
+
+[sub_resource type="BoxMesh" id="Street_FrontDoor0Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(1.0, 1.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Street_WindowFrame00Mesh"]
+material = SubResource("Street_curb")
+size = Vector3(1.2, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_WindowGlass00Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.0, 0.9, 0.05)
+
+[sub_resource type="BoxMesh" id="Street_WindowFrame01Mesh"]
+material = SubResource("Street_curb")
+size = Vector3(1.2, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_WindowGlass01Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.0, 0.9, 0.05)
+
+[sub_resource type="BoxMesh" id="Street_HouseWall1Mesh"]
+material = SubResource("Street_wall")
+size = Vector3(5.6, 3.5, 8)
+
+[sub_resource type="BoxMesh" id="Street_HouseRoof1Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(6.1, 0.35, 8.5)
+
+[sub_resource type="BoxMesh" id="Street_FrontDoor1Mesh"]
+material = SubResource("Street_roof")
+size = Vector3(1.0, 1.9, 0.08)
+
+[sub_resource type="BoxMesh" id="Street_WindowFrame10Mesh"]
+material = SubResource("Street_curb")
+size = Vector3(1.2, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_WindowGlass10Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.0, 0.9, 0.05)
+
+[sub_resource type="BoxMesh" id="Street_WindowFrame11Mesh"]
+material = SubResource("Street_curb")
+size = Vector3(1.2, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Street_WindowGlass11Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.0, 0.9, 0.05)
+
+[sub_resource type="Curve3D" id="SidewalkRoute0"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -21, 0.08, 12.25, 0, 0, 0, 0, 0, 0, 21, 0.08, 12.25),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="SidewalkRoute1"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -21, 0.08, 13.75, 0, 0, 0, 0, 0, 0, 21, 0.08, 13.75),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="SidewalkRoute2"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -21, 0.08, 22.85, 0, 0, 0, 0, 0, 0, 21, 0.08, 22.85),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="Curve3D" id="TrafficRoute0"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -24, 0.02, 16.6, 0, 0, 0, 0, 0, 0, 24, 0.02, 16.6),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="BoxMesh" id="Street_CarBody0Mesh"]
+material = SubResource("Street_teal")
+size = Vector3(3.0, 0.7, 1.35)
+
+[sub_resource type="BoxMesh" id="Street_CarCabin0Mesh"]
+material = SubResource("Street_teal")
+size = Vector3(1.6, 0.65, 1.2)
+
+[sub_resource type="BoxMesh" id="Street_Windshield0Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.3, 0.38, 0.045)
+
+[sub_resource type="CylinderMesh" id="Tire00"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire01"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire02"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire03"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="Curve3D" id="TrafficRoute1"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -24, 0.02, 20.1, 0, 0, 0, 0, 0, 0, 24, 0.02, 20.1),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[sub_resource type="BoxMesh" id="Street_CarBody1Mesh"]
+material = SubResource("Street_yellow")
+size = Vector3(3.0, 0.7, 1.35)
+
+[sub_resource type="BoxMesh" id="Street_CarCabin1Mesh"]
+material = SubResource("Street_yellow")
+size = Vector3(1.6, 0.65, 1.2)
+
+[sub_resource type="BoxMesh" id="Street_Windshield1Mesh"]
+material = SubResource("Street_glass")
+size = Vector3(1.3, 0.38, 0.045)
+
+[sub_resource type="CylinderMesh" id="Tire10"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire11"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire12"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="Tire13"]
+material = SubResource("Street_tire")
+top_radius = 0.29
+bottom_radius = 0.29
+height = 0.18
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="NeighborhoodGroundMesh"]
+material = SubResource("grass")
+size = Vector3(44, 0.6, 38)
+
+[sub_resource type="Curve3D" id="FarReturnLane"]
+bake_interval = 0.08
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -21, 0.08, 24.05, 0, 0, 0, 0, 0, 0, 21, 0.08, 24.05),
+"tilts": PackedFloat32Array(0, 0)
+}
+point_count = 2
+
+[node name="GarageSalePreview" type="Node3D"]
+script = ExtResource("controls")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("YardEnvironment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-65, -25, 0)
+light_color = Color(1, 0.95, 0.85, 1)
+light_energy = 0.55
+shadow_enabled = true
+directional_shadow_max_distance = 100.0
+
+[node name="CameraRig" type="Node3D" parent="."]
+position = Vector3(0, 2.4, -0.5)
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+position = Vector3(0, 15, 21.17647)
+rotation_degrees = Vector3(-35.311, 0, 0)
+projection = 0
+keep_aspect = 0
+fov = 44.0
+size = 15.5
+current = true
+far = 90.0
+
+[node name="Ground" type="Node3D" parent="."]
+
+
+[node name="Garage" type="Node3D" parent="."]
+
+
+[node name="Trees" type="Node3D" parent="."]
+
+
+[node name="Fence" type="Node3D" parent="."]
+
+
+[node name="DisplayTables" type="Node3D" parent="."]
+
+
+[node name="Characters" type="Node3D" parent="."]
+
+
+[node name="YardDetails" type="Node3D" parent="."]
+
+
+[node name="CustomerRoutes" type="Node3D" parent="."]
+
+
+[node name="EarthBase" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, -0.27, 0)
+mesh = SubResource("Ground_EarthBaseMesh")
+
+[node name="Lawn" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, 0.035, 0)
+mesh = SubResource("Ground_LawnMesh")
+
+[node name="CustomerAisle" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, 0.07, 0.7)
+mesh = SubResource("Ground_CustomerAisleMesh")
+
+
+[node name="GarageApron" type="MeshInstance3D" parent="Ground"]
+position = Vector3(0, 0.075, -6.8)
+mesh = SubResource("Ground_GarageApronMesh")
+
+
+
+[node name="Shopkeeper" parent="Characters" instance=ExtResource("layered_art")]
+position = Vector3(0, 0.06, -7.1)
+pixel_size = 0.0062
+texture = ExtResource("seller")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 200.0)
+
+[node name="CheckoutCounter" type="Sprite3D" parent="Garage"]
+position = Vector3(0, 0.06, -6.25)
+pixel_size = 0.006
+texture = ExtResource("table_goods")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 170.0)
+
+[node name="TreeShadow0" type="Sprite3D" parent="Trees"]
+position = Vector3(-5.4, 0.065, -8.8)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.9, 0.9, 1)
+
+[node name="Tree0" type="Sprite3D" parent="Trees"]
+position = Vector3(-5.4, 0.06, -8.8)
+pixel_size = 0.00968
+texture = ExtResource("tree")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 280.0)
+
+[node name="TreeShadow1" type="Sprite3D" parent="Trees"]
+position = Vector3(5.4, 0.065, -8.8)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.9, 0.9, 1)
+
+[node name="Tree1" type="Sprite3D" parent="Trees"]
+position = Vector3(5.4, 0.06, -8.8)
+pixel_size = 0.009349999999999999
+texture = ExtResource("tree")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 280.0)
+
+[node name="TreeShadow2" type="Sprite3D" parent="Trees"]
+position = Vector3(-6.1, 0.065, 7.5)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.9, 0.9, 1)
+
+[node name="Tree2" type="Sprite3D" parent="Trees"]
+position = Vector3(-6.1, 0.06, 7.5)
+pixel_size = 0.006599999999999999
+texture = ExtResource("tree")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 280.0)
+
+[node name="TreeShadow3" type="Sprite3D" parent="Trees"]
+position = Vector3(6.1, 0.065, 7.5)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.9, 0.9, 1)
+
+[node name="Tree3" type="Sprite3D" parent="Trees"]
+position = Vector3(6.1, 0.06, 7.5)
+pixel_size = 0.00715
+texture = ExtResource("tree")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 280.0)
+
+[node name="LeftPicket0" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -10.5)
+mesh = SubResource("Fence_LeftPicket0Mesh")
+
+[node name="LeftPicket1" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -9.7)
+mesh = SubResource("Fence_LeftPicket1Mesh")
+
+[node name="LeftPicket2" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -8.9)
+mesh = SubResource("Fence_LeftPicket2Mesh")
+
+[node name="LeftPicket3" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -8.1)
+mesh = SubResource("Fence_LeftPicket3Mesh")
+
+[node name="LeftPicket4" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -7.3)
+mesh = SubResource("Fence_LeftPicket4Mesh")
+
+[node name="LeftPicket5" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -6.5)
+mesh = SubResource("Fence_LeftPicket5Mesh")
+
+[node name="LeftPicket6" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -5.7)
+mesh = SubResource("Fence_LeftPicket6Mesh")
+
+[node name="LeftPicket7" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -4.9)
+mesh = SubResource("Fence_LeftPicket7Mesh")
+
+[node name="LeftPicket8" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -4.1)
+mesh = SubResource("Fence_LeftPicket8Mesh")
+
+[node name="LeftPicket9" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -3.3)
+mesh = SubResource("Fence_LeftPicket9Mesh")
+
+[node name="LeftPicket10" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -2.5)
+mesh = SubResource("Fence_LeftPicket10Mesh")
+
+[node name="LeftPicket11" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -1.7)
+mesh = SubResource("Fence_LeftPicket11Mesh")
+
+[node name="LeftPicket12" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -0.9)
+mesh = SubResource("Fence_LeftPicket12Mesh")
+
+[node name="LeftPicket13" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, -0.1)
+mesh = SubResource("Fence_LeftPicket13Mesh")
+
+[node name="LeftPicket14" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 0.7)
+mesh = SubResource("Fence_LeftPicket14Mesh")
+
+[node name="LeftPicket15" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 1.5)
+mesh = SubResource("Fence_LeftPicket15Mesh")
+
+[node name="LeftPicket16" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 2.3)
+mesh = SubResource("Fence_LeftPicket16Mesh")
+
+[node name="LeftPicket17" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 3.1)
+mesh = SubResource("Fence_LeftPicket17Mesh")
+
+[node name="LeftPicket18" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 3.9)
+mesh = SubResource("Fence_LeftPicket18Mesh")
+
+[node name="LeftPicket19" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 4.7)
+mesh = SubResource("Fence_LeftPicket19Mesh")
+
+[node name="LeftPicket20" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 5.5)
+mesh = SubResource("Fence_LeftPicket20Mesh")
+
+[node name="LeftPicket21" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 6.3)
+mesh = SubResource("Fence_LeftPicket21Mesh")
+
+[node name="LeftPicket22" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 7.1)
+mesh = SubResource("Fence_LeftPicket22Mesh")
+
+[node name="LeftPicket23" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.56, 7.9)
+mesh = SubResource("Fence_LeftPicket23Mesh")
+
+[node name="LeftRail0" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.35, -1.3)
+mesh = SubResource("Fence_LeftRail0Mesh")
+
+[node name="LeftRail1" type="MeshInstance3D" parent="Fence"]
+position = Vector3(-6.7, 0.85, -1.3)
+mesh = SubResource("Fence_LeftRail1Mesh")
+
+[node name="RightPicket0" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -10.5)
+mesh = SubResource("Fence_RightPicket0Mesh")
+
+[node name="RightPicket1" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -9.7)
+mesh = SubResource("Fence_RightPicket1Mesh")
+
+[node name="RightPicket2" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -8.9)
+mesh = SubResource("Fence_RightPicket2Mesh")
+
+[node name="RightPicket3" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -8.1)
+mesh = SubResource("Fence_RightPicket3Mesh")
+
+[node name="RightPicket4" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -7.3)
+mesh = SubResource("Fence_RightPicket4Mesh")
+
+[node name="RightPicket5" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -6.5)
+mesh = SubResource("Fence_RightPicket5Mesh")
+
+[node name="RightPicket6" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -5.7)
+mesh = SubResource("Fence_RightPicket6Mesh")
+
+[node name="RightPicket7" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -4.9)
+mesh = SubResource("Fence_RightPicket7Mesh")
+
+[node name="RightPicket8" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -4.1)
+mesh = SubResource("Fence_RightPicket8Mesh")
+
+[node name="RightPicket9" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -3.3)
+mesh = SubResource("Fence_RightPicket9Mesh")
+
+[node name="RightPicket10" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -2.5)
+mesh = SubResource("Fence_RightPicket10Mesh")
+
+[node name="RightPicket11" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -1.7)
+mesh = SubResource("Fence_RightPicket11Mesh")
+
+[node name="RightPicket12" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -0.9)
+mesh = SubResource("Fence_RightPicket12Mesh")
+
+[node name="RightPicket13" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, -0.1)
+mesh = SubResource("Fence_RightPicket13Mesh")
+
+[node name="RightPicket14" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 0.7)
+mesh = SubResource("Fence_RightPicket14Mesh")
+
+[node name="RightPicket15" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 1.5)
+mesh = SubResource("Fence_RightPicket15Mesh")
+
+[node name="RightPicket16" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 2.3)
+mesh = SubResource("Fence_RightPicket16Mesh")
+
+[node name="RightPicket17" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 3.1)
+mesh = SubResource("Fence_RightPicket17Mesh")
+
+[node name="RightPicket18" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 3.9)
+mesh = SubResource("Fence_RightPicket18Mesh")
+
+[node name="RightPicket19" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 4.7)
+mesh = SubResource("Fence_RightPicket19Mesh")
+
+[node name="RightPicket20" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 5.5)
+mesh = SubResource("Fence_RightPicket20Mesh")
+
+[node name="RightPicket21" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 6.3)
+mesh = SubResource("Fence_RightPicket21Mesh")
+
+[node name="RightPicket22" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 7.1)
+mesh = SubResource("Fence_RightPicket22Mesh")
+
+[node name="RightPicket23" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.56, 7.9)
+mesh = SubResource("Fence_RightPicket23Mesh")
+
+[node name="RightRail0" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.35, -1.3)
+mesh = SubResource("Fence_RightRail0Mesh")
+
+[node name="RightRail1" type="MeshInstance3D" parent="Fence"]
+position = Vector3(6.7, 0.85, -1.3)
+mesh = SubResource("Fence_RightRail1Mesh")
+
+[node name="CamerasAndRadios" type="Node3D" parent="DisplayTables"]
+position = Vector3(-3.85, 0, -3)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_CamerasAndRadios_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_CamerasAndRadios_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_CamerasAndRadios_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_CamerasAndRadios_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_CamerasAndRadios_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_CamerasAndRadios_Leg3Mesh")
+
+[node name="Camera" type="Sprite3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_camera")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Radio" type="Sprite3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_radio")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/CamerasAndRadios"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="BooksAndRecords" type="Node3D" parent="DisplayTables"]
+position = Vector3(-3.85, 0, 1.1)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_BooksAndRecords_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_BooksAndRecords_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_BooksAndRecords_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_BooksAndRecords_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_BooksAndRecords_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_BooksAndRecords_Leg3Mesh")
+
+[node name="Books" type="Sprite3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_books")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Records" type="Sprite3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_records")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/BooksAndRecords"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="HomeAndTea" type="Node3D" parent="DisplayTables"]
+position = Vector3(-3.85, 0, 5.2)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_HomeAndTea_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_HomeAndTea_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_HomeAndTea_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_HomeAndTea_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_HomeAndTea_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_HomeAndTea_Leg3Mesh")
+
+[node name="Vase" type="Sprite3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_vase")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Teapot" type="Sprite3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_teapot")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/HomeAndTea"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="LightingAndClocks" type="Node3D" parent="DisplayTables"]
+position = Vector3(3.85, 0, -3)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_LightingAndClocks_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_LightingAndClocks_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_LightingAndClocks_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_LightingAndClocks_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_LightingAndClocks_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_LightingAndClocks_Leg3Mesh")
+
+[node name="Lamp" type="Sprite3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_lamp")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Clock" type="Sprite3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_clock")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/LightingAndClocks"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="FansAndCookers" type="Node3D" parent="DisplayTables"]
+position = Vector3(3.85, 0, 1.1)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_FansAndCookers_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_FansAndCookers_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_FansAndCookers_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_FansAndCookers_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_FansAndCookers_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_FansAndCookers_Leg3Mesh")
+
+[node name="Fan" type="Sprite3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_fan")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Cooker" type="Sprite3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_cooker")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/FansAndCookers"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="GamesAndBaskets" type="Node3D" parent="DisplayTables"]
+position = Vector3(3.85, 0, 5.2)
+
+[node name="GroundShadow" type="Sprite3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(0, 0.065, 0.1)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(1.4, 0.7, 1)
+
+[node name="Top" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(0, 1.04, 0)
+mesh = SubResource("DisplayTables_GamesAndBaskets_TopMesh")
+
+[node name="FrontApron" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(0, 0.82, 0.86)
+mesh = SubResource("DisplayTables_GamesAndBaskets_FrontApronMesh")
+
+[node name="Leg0" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(-1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_GamesAndBaskets_Leg0Mesh")
+
+[node name="Leg1" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(1.3, 0.5, -0.72)
+mesh = SubResource("DisplayTables_GamesAndBaskets_Leg1Mesh")
+
+[node name="Leg2" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(-1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_GamesAndBaskets_Leg2Mesh")
+
+[node name="Leg3" type="MeshInstance3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(1.3, 0.5, 0.72)
+mesh = SubResource("DisplayTables_GamesAndBaskets_Leg3Mesh")
+
+[node name="Game" type="Sprite3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(-0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_game")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="Basket" type="Sprite3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(0.7, 1.13, 0.05)
+pixel_size = 0.0052
+texture = ExtResource("item_basket")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 100.0)
+
+[node name="PriceTag" type="Label3D" parent="DisplayTables/GamesAndBaskets"]
+position = Vector3(0, 0.84, 0.94)
+rotation_degrees = Vector3(-18, 0, 0)
+text = "YOUR FINDS"
+font_size = 32
+pixel_size = 0.0033
+modulate = Color(0.98, 0.91, 0.74, 1)
+outline_modulate = Color(0.25, 0.3, 0.25, 1)
+outline_size = 5
+texture_filter = 3
+
+[node name="PottedPlant0" type="Sprite3D" parent="YardDetails"]
+position = Vector3(-3.45, 0.06, -6.8)
+pixel_size = 0.0054
+texture = ExtResource("plant")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 135.0)
+
+[node name="PottedPlant1" type="Sprite3D" parent="YardDetails"]
+position = Vector3(3.45, 0.06, -6.8)
+pixel_size = 0.0054
+texture = ExtResource("plant")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 135.0)
+
+[node name="PottedPlant2" type="Sprite3D" parent="YardDetails"]
+position = Vector3(-5.7, 0.06, -0.9)
+pixel_size = 0.0054
+texture = ExtResource("plant")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 135.0)
+
+[node name="PottedPlant3" type="Sprite3D" parent="YardDetails"]
+position = Vector3(5.7, 0.06, 3.4)
+pixel_size = 0.0054
+texture = ExtResource("plant")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 135.0)
+
+[node name="EntranceSign" type="Sprite3D" parent="YardDetails"]
+position = Vector3(-4.7, 0.06, 8.9)
+pixel_size = 0.0052
+texture = ExtResource("sale_sign")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 195.0)
+
+[node name="Shrub0" type="Sprite3D" parent="YardDetails"]
+position = Vector3(-5.7, 0.06, -5.7)
+pixel_size = 0.005
+texture = ExtResource("bush")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 95.0)
+
+[node name="Shrub1" type="Sprite3D" parent="YardDetails"]
+position = Vector3(5.7, 0.06, -5.7)
+pixel_size = 0.005
+texture = ExtResource("bush")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 95.0)
+
+[node name="Shrub2" type="Sprite3D" parent="YardDetails"]
+position = Vector3(-5.8, 0.06, 9.5)
+pixel_size = 0.005
+texture = ExtResource("bush")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 95.0)
+
+[node name="Shrub3" type="Sprite3D" parent="YardDetails"]
+position = Vector3(5.8, 0.06, 9.4)
+pixel_size = 0.005
+texture = ExtResource("bush")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 95.0)
+
+[node name="BrowsingLoop" type="Path3D" parent="CustomerRoutes"]
+curve = SubResource("BrowsingLoop")
+
+[node name="Mara" type="PathFollow3D" parent="CustomerRoutes/BrowsingLoop"]
+position = Vector3(-11, 0.08, 9.8)
+rotation_mode = 0
+loop = true
+progress = 7
+script = ExtResource("walker")
+walk_speed = 1.15
+browse_seconds = 2.0
+stride_phase = 0.0
+browse_points = PackedVector3Array(-1.25, 0.08, 5.2, -1.25, 0.08, 1.1, -1.25, 0.08, -3, 0, 0.08, -5.3, 1.25, 0.08, -3, 1.25, 0.08, 1.1, 1.25, 0.08, 5.2)
+temperament = 1
+
+[node name="Shadow" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Mara"]
+position = Vector3(0, 0.065, 0)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.42, 0.48, 1)
+
+[node name="Art" parent="CustomerRoutes/BrowsingLoop/Mara" instance=ExtResource("layered_art")]
+position = Vector3(0, 0, 0)
+pixel_size = 0.0057
+texture = ExtResource("visitor")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 200.0)
+
+[node name="Jules" type="PathFollow3D" parent="CustomerRoutes/BrowsingLoop"]
+position = Vector3(-0.65, 0.08, 9.15)
+rotation_mode = 0
+loop = true
+progress = 18
+script = ExtResource("walker")
+walk_speed = 0.95
+browse_seconds = 2.45
+stride_phase = 2.0
+browse_points = PackedVector3Array(-1.25, 0.08, 5.2, -1.25, 0.08, 1.1, -1.25, 0.08, -3, 0, 0.08, -5.3, 1.25, 0.08, -3, 1.25, 0.08, 1.1, 1.25, 0.08, 5.2)
+temperament = 0
+
+[node name="Shadow" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Jules"]
+position = Vector3(0, 0.065, 0)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.42, 0.48, 1)
+
+[node name="Art" parent="CustomerRoutes/BrowsingLoop/Jules" instance=ExtResource("layered_art")]
+position = Vector3(0, 0, 0)
+pixel_size = 0.0057
+texture = ExtResource("visitor_sage")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 200.0)
+
+[node name="Nico" type="PathFollow3D" parent="CustomerRoutes/BrowsingLoop"]
+position = Vector3(-15, 0.08, 9.8)
+rotation_mode = 0
+loop = true
+progress = 3
+script = ExtResource("walker")
+walk_speed = 1.05
+browse_seconds = 2.9
+stride_phase = 4.0
+browse_points = PackedVector3Array(-1.25, 0.08, 5.2, -1.25, 0.08, 1.1, -1.25, 0.08, -3, 0, 0.08, -5.3, 1.25, 0.08, -3, 1.25, 0.08, 1.1, 1.25, 0.08, 5.2)
+temperament = 2
+
+[node name="Shadow" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Nico"]
+position = Vector3(0, 0.065, 0)
+pixel_size = 0.01
+texture = ExtResource("shadow")
+texture_filter = 3
+billboard = 0
+alpha_cut = 0
+shaded = false
+rotation_degrees = Vector3(-90, 0, 0)
+scale = Vector3(0.42, 0.48, 1)
+
+[node name="Art" parent="CustomerRoutes/BrowsingLoop/Nico" instance=ExtResource("layered_art")]
+position = Vector3(0, 0, 0)
+pixel_size = 0.0057
+texture = ExtResource("visitor_blue")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+offset = Vector2(0, 200.0)
+flip_h = true
+
+[node name="PreviewUI" type="CanvasLayer" parent="."]
+
+[node name="SaleHUD" parent="PreviewUI" instance=ExtResource("sale_hud")]
+
+[node name="HeldItem" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Mara"]
+visible = false
+position = Vector3(0.55, 0.7, 0.08)
+pixel_size = 0.0038
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+
+[node name="HeldItem" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Jules"]
+visible = false
+position = Vector3(0.55, 0.7, 0.08)
+pixel_size = 0.0038
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+
+[node name="HeldItem" type="Sprite3D" parent="CustomerRoutes/BrowsingLoop/Nico"]
+visible = false
+position = Vector3(0.55, 0.7, 0.08)
+pixel_size = 0.0038
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+shaded = false
+
+[node name="Neighborhood" type="Node3D" parent="."]
+
+[node name="NeighborhoodGround" type="MeshInstance3D" parent="Neighborhood"]
+position = Vector3(0, -0.36, 7)
+mesh = SubResource("NeighborhoodGroundMesh")
+
+
+[node name="Street" type="Node3D" parent="Neighborhood"]
+position = Vector3(0, 0, -2.7)
+
+
+[node name="Sidewalks" type="Node3D" parent="Neighborhood"]
+position = Vector3(0, 0, -2.7)
+
+
+[node name="StreetFurniture" type="Node3D" parent="Neighborhood"]
+position = Vector3(0, 0, -2.7)
+
+
+[node name="Neighbors" type="Node3D" parent="Neighborhood"]
+
+
+[node name="Passersby" type="Node3D" parent="Neighborhood"]
+position = Vector3(0, 0, -2.7)
+
+
+[node name="Traffic" type="Node3D" parent="Neighborhood"]
+position = Vector3(0, 0, -2.7)
+
+
+[node name="Road" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(0, -0.035, 18.4)
+mesh = SubResource("Street_RoadMesh")
+
+[node name="CenterDash0" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-21, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash0Mesh")
+
+[node name="CenterDash1" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-18, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash1Mesh")
+
+[node name="CenterDash2" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-15, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash2Mesh")
+
+[node name="CenterDash3" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-12, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash3Mesh")
+
+[node name="CenterDash4" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-9, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash4Mesh")
+
+[node name="CenterDash5" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-6, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash5Mesh")
+
+[node name="CenterDash6" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(-3, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash6Mesh")
+
+[node name="CenterDash7" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(0, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash7Mesh")
+
+[node name="CenterDash8" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(3, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash8Mesh")
+
+[node name="CenterDash9" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(6, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash9Mesh")
+
+[node name="CenterDash10" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(9, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash10Mesh")
+
+[node name="CenterDash11" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(12, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash11Mesh")
+
+[node name="CenterDash12" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(15, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash12Mesh")
+
+[node name="CenterDash13" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(18, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash13Mesh")
+
+[node name="CenterDash14" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(21, 0.013, 18.4)
+mesh = SubResource("Street_CenterDash14Mesh")
+
+[node name="NearSidewalk" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(0, 0.02, 13)
+mesh = SubResource("Street_NearSidewalkMesh")
+
+[node name="NearCurb" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(0, 0.05, 14.4)
+mesh = SubResource("Street_NearCurbMesh")
+
+[node name="NearJoint0" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-21, 0.074, 13)
+mesh = SubResource("Street_NearJoint0Mesh")
+
+[node name="NearJoint1" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-19, 0.074, 13)
+mesh = SubResource("Street_NearJoint1Mesh")
+
+[node name="NearJoint2" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-17, 0.074, 13)
+mesh = SubResource("Street_NearJoint2Mesh")
+
+[node name="NearJoint3" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-15, 0.074, 13)
+mesh = SubResource("Street_NearJoint3Mesh")
+
+[node name="NearJoint4" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-13, 0.074, 13)
+mesh = SubResource("Street_NearJoint4Mesh")
+
+[node name="NearJoint5" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-11, 0.074, 13)
+mesh = SubResource("Street_NearJoint5Mesh")
+
+[node name="NearJoint6" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-9, 0.074, 13)
+mesh = SubResource("Street_NearJoint6Mesh")
+
+[node name="NearJoint7" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-7, 0.074, 13)
+mesh = SubResource("Street_NearJoint7Mesh")
+
+[node name="NearJoint8" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-5, 0.074, 13)
+mesh = SubResource("Street_NearJoint8Mesh")
+
+[node name="NearJoint9" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-3, 0.074, 13)
+mesh = SubResource("Street_NearJoint9Mesh")
+
+[node name="NearJoint10" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-1, 0.074, 13)
+mesh = SubResource("Street_NearJoint10Mesh")
+
+[node name="NearJoint11" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(1, 0.074, 13)
+mesh = SubResource("Street_NearJoint11Mesh")
+
+[node name="NearJoint12" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(3, 0.074, 13)
+mesh = SubResource("Street_NearJoint12Mesh")
+
+[node name="NearJoint13" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(5, 0.074, 13)
+mesh = SubResource("Street_NearJoint13Mesh")
+
+[node name="NearJoint14" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(7, 0.074, 13)
+mesh = SubResource("Street_NearJoint14Mesh")
+
+[node name="NearJoint15" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(9, 0.074, 13)
+mesh = SubResource("Street_NearJoint15Mesh")
+
+[node name="NearJoint16" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(11, 0.074, 13)
+mesh = SubResource("Street_NearJoint16Mesh")
+
+[node name="NearJoint17" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(13, 0.074, 13)
+mesh = SubResource("Street_NearJoint17Mesh")
+
+[node name="NearJoint18" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(15, 0.074, 13)
+mesh = SubResource("Street_NearJoint18Mesh")
+
+[node name="NearJoint19" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(17, 0.074, 13)
+mesh = SubResource("Street_NearJoint19Mesh")
+
+[node name="NearJoint20" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(19, 0.074, 13)
+mesh = SubResource("Street_NearJoint20Mesh")
+
+[node name="NearJoint21" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(21, 0.074, 13)
+mesh = SubResource("Street_NearJoint21Mesh")
+
+[node name="FarSidewalk" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(0, 0.02, 23.5)
+mesh = SubResource("Street_FarSidewalkMesh")
+
+[node name="FarCurb" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(0, 0.05, 22.1)
+mesh = SubResource("Street_FarCurbMesh")
+
+[node name="FarJoint0" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-21, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint0Mesh")
+
+[node name="FarJoint1" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-19, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint1Mesh")
+
+[node name="FarJoint2" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-17, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint2Mesh")
+
+[node name="FarJoint3" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-15, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint3Mesh")
+
+[node name="FarJoint4" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-13, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint4Mesh")
+
+[node name="FarJoint5" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-11, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint5Mesh")
+
+[node name="FarJoint6" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-9, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint6Mesh")
+
+[node name="FarJoint7" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-7, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint7Mesh")
+
+[node name="FarJoint8" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-5, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint8Mesh")
+
+[node name="FarJoint9" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-3, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint9Mesh")
+
+[node name="FarJoint10" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(-1, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint10Mesh")
+
+[node name="FarJoint11" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(1, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint11Mesh")
+
+[node name="FarJoint12" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(3, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint12Mesh")
+
+[node name="FarJoint13" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(5, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint13Mesh")
+
+[node name="FarJoint14" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(7, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint14Mesh")
+
+[node name="FarJoint15" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(9, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint15Mesh")
+
+[node name="FarJoint16" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(11, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint16Mesh")
+
+[node name="FarJoint17" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(13, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint17Mesh")
+
+[node name="FarJoint18" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(15, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint18Mesh")
+
+[node name="FarJoint19" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(17, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint19Mesh")
+
+[node name="FarJoint20" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(19, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint20Mesh")
+
+[node name="FarJoint21" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(21, 0.074, 23.5)
+mesh = SubResource("Street_FarJoint21Mesh")
+
+[node name="Crossing0" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 15.05)
+mesh = SubResource("Street_Crossing0Mesh")
+
+[node name="Crossing1" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 15.97)
+mesh = SubResource("Street_Crossing1Mesh")
+
+[node name="Crossing2" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 16.89)
+mesh = SubResource("Street_Crossing2Mesh")
+
+[node name="Crossing3" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 17.81)
+mesh = SubResource("Street_Crossing3Mesh")
+
+[node name="Crossing4" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 18.73)
+mesh = SubResource("Street_Crossing4Mesh")
+
+[node name="Crossing5" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 19.65)
+mesh = SubResource("Street_Crossing5Mesh")
+
+[node name="Crossing6" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 20.57)
+mesh = SubResource("Street_Crossing6Mesh")
+
+[node name="Crossing7" type="MeshInstance3D" parent="Neighborhood/Street"]
+position = Vector3(10.5, 0.019, 21.49)
+mesh = SubResource("Street_Crossing7Mesh")
+
+[node name="GateConnection" type="MeshInstance3D" parent="Neighborhood/Sidewalks"]
+position = Vector3(0, 0.055, 11.3)
+mesh = SubResource("Street_GateConnectionMesh")
+
+[node name="LampPole0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-10, 2.0, 13.6)
+mesh = SubResource("Street_LampPole0Mesh")
+
+[node name="LampArm0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-10.35, 4, 13.6)
+mesh = SubResource("Street_LampArm0Mesh")
+
+[node name="LampHousing0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-10.7, 3.9, 13.6)
+mesh = SubResource("Street_LampHousing0Mesh")
+
+[node name="LampGlass0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-10.7, 3.77, 13.6)
+mesh = SubResource("Street_LampGlass0Mesh")
+
+[node name="LampPole1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(10, 2.0, 13.6)
+mesh = SubResource("Street_LampPole1Mesh")
+
+[node name="LampArm1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(9.65, 4, 13.6)
+mesh = SubResource("Street_LampArm1Mesh")
+
+[node name="LampHousing1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(9.3, 3.9, 13.6)
+mesh = SubResource("Street_LampHousing1Mesh")
+
+[node name="LampGlass1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(9.3, 3.77, 13.6)
+mesh = SubResource("Street_LampGlass1Mesh")
+
+[node name="BenchSeat0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-8.6, 0.55, 12.0)
+mesh = SubResource("Street_BenchSeat0Mesh")
+
+[node name="BenchBack0" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-8.6, 0.95, 11.7)
+mesh = SubResource("Street_BenchBack0Mesh")
+
+[node name="BenchLeg00" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-9.4, 0.28, 12)
+mesh = SubResource("Street_BenchLeg00Mesh")
+
+[node name="BenchLeg01" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(-7.8, 0.28, 12)
+mesh = SubResource("Street_BenchLeg01Mesh")
+
+[node name="BenchSeat1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(8.6, 0.55, 12.0)
+mesh = SubResource("Street_BenchSeat1Mesh")
+
+[node name="BenchBack1" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(8.6, 0.95, 11.7)
+mesh = SubResource("Street_BenchBack1Mesh")
+
+[node name="BenchLeg10" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(7.8, 0.28, 12)
+mesh = SubResource("Street_BenchLeg10Mesh")
+
+[node name="BenchLeg11" type="MeshInstance3D" parent="Neighborhood/StreetFurniture"]
+position = Vector3(9.4, 0.28, 12)
+mesh = SubResource("Street_BenchLeg11Mesh")
+
+[node name="HouseWall0" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-12, 1.75, -2)
+mesh = SubResource("Street_HouseWall0Mesh")
+
+
+[node name="FrontDoor0" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-12, 0.95, 2.05)
+mesh = SubResource("Street_FrontDoor0Mesh")
+
+[node name="WindowFrame00" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-13.7, 1.9, 2.07)
+mesh = SubResource("Street_WindowFrame00Mesh")
+
+[node name="WindowGlass00" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-13.7, 1.9, 2.15)
+mesh = SubResource("Street_WindowGlass00Mesh")
+
+[node name="WindowFrame01" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-10.3, 1.9, 2.07)
+mesh = SubResource("Street_WindowFrame01Mesh")
+
+[node name="WindowGlass01" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(-10.3, 1.9, 2.15)
+mesh = SubResource("Street_WindowGlass01Mesh")
+
+[node name="HouseWall1" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(12, 1.75, -2)
+mesh = SubResource("Street_HouseWall1Mesh")
+
+
+[node name="FrontDoor1" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(12, 0.95, 2.05)
+mesh = SubResource("Street_FrontDoor1Mesh")
+
+[node name="WindowFrame10" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(10.3, 1.9, 2.07)
+mesh = SubResource("Street_WindowFrame10Mesh")
+
+[node name="WindowGlass10" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(10.3, 1.9, 2.15)
+mesh = SubResource("Street_WindowGlass10Mesh")
+
+[node name="WindowFrame11" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(13.7, 1.9, 2.07)
+mesh = SubResource("Street_WindowFrame11Mesh")
+
+[node name="WindowGlass11" type="MeshInstance3D" parent="Neighborhood/Neighbors"]
+position = Vector3(13.7, 1.9, 2.15)
+mesh = SubResource("Street_WindowGlass11Mesh")
+
+[node name="Lane0" type="Path3D" parent="Neighborhood/Passersby"]
+curve = SubResource("SidewalkRoute0")
+
+[node name="Walker0" type="PathFollow3D" parent="Neighborhood/Passersby/Lane0"]
+position = Vector3(-19, 0.08, 12.25)
+rotation_mode = 0
+progress = 2
+script = ExtResource("street_walker")
+walk_speed = 1.25
+stride_phase = 0
+
+[node name="Art" parent="Neighborhood/Passersby/Lane0/Walker0" instance=ExtResource("layered_art")]
+pixel_size = 0.0055
+offset = Vector2(0, 200)
+texture = ExtResource("visitor")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane0/Walker0"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Walker1" type="PathFollow3D" parent="Neighborhood/Passersby/Lane0"]
+position = Vector3(-8, 0.08, 12.25)
+rotation_mode = 0
+progress = 13
+script = ExtResource("street_walker")
+walk_speed = 1.0
+stride_phase = 1
+
+[node name="Art" parent="Neighborhood/Passersby/Lane0/Walker1" instance=ExtResource("layered_art")]
+pixel_size = 0.005699999999999999
+offset = Vector2(0, 200)
+texture = ExtResource("visitor_sage")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane0/Walker1"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Walker2" type="PathFollow3D" parent="Neighborhood/Passersby/Lane0"]
+position = Vector3(6, 0.08, 12.25)
+rotation_mode = 0
+progress = 27
+script = ExtResource("street_walker")
+walk_speed = 1.4
+stride_phase = 2
+
+[node name="Art" parent="Neighborhood/Passersby/Lane0/Walker2" instance=ExtResource("layered_art")]
+pixel_size = 0.0055
+offset = Vector2(0, 200)
+texture = ExtResource("visitor_blue")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane0/Walker2"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Lane1" type="Path3D" parent="Neighborhood/Passersby"]
+curve = SubResource("SidewalkRoute1")
+
+[node name="Walker0" type="PathFollow3D" parent="Neighborhood/Passersby/Lane1"]
+position = Vector3(-14, 0.08, 13.75)
+rotation_mode = 0
+progress = 7
+script = ExtResource("street_walker")
+walk_speed = -1.1
+stride_phase = 1
+
+[node name="Art" parent="Neighborhood/Passersby/Lane1/Walker0" instance=ExtResource("layered_art")]
+pixel_size = 0.0055
+offset = Vector2(0, 200)
+texture = ExtResource("visitor_sage")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane1/Walker0"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Walker1" type="PathFollow3D" parent="Neighborhood/Passersby/Lane1"]
+position = Vector3(-1, 0.08, 13.75)
+rotation_mode = 0
+progress = 20
+script = ExtResource("street_walker")
+walk_speed = -1.35
+stride_phase = 2
+
+[node name="Art" parent="Neighborhood/Passersby/Lane1/Walker1" instance=ExtResource("layered_art")]
+pixel_size = 0.005699999999999999
+offset = Vector2(0, 200)
+texture = ExtResource("visitor_blue")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane1/Walker1"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Walker2" type="PathFollow3D" parent="Neighborhood/Passersby/Lane1"]
+position = Vector3(10, 0.08, 13.75)
+rotation_mode = 0
+progress = 31
+script = ExtResource("street_walker")
+walk_speed = -1.0
+stride_phase = 3
+
+[node name="Art" parent="Neighborhood/Passersby/Lane1/Walker2" instance=ExtResource("layered_art")]
+pixel_size = 0.0055
+offset = Vector2(0, 200)
+texture = ExtResource("visitor")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane1/Walker2"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Lane2" type="Path3D" parent="Neighborhood/Passersby"]
+curve = SubResource("SidewalkRoute2")
+
+[node name="Walker0" type="PathFollow3D" parent="Neighborhood/Passersby/Lane2"]
+position = Vector3(-16, 0.08, 22.85)
+rotation_mode = 0
+progress = 5
+script = ExtResource("street_walker")
+walk_speed = 1.3
+stride_phase = 2
+
+[node name="Art" parent="Neighborhood/Passersby/Lane2/Walker0" instance=ExtResource("layered_art")]
+pixel_size = 0.0055
+offset = Vector2(0, 200)
+texture = ExtResource("visitor_blue")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane2/Walker0"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Lane3" type="Path3D" parent="Neighborhood/Passersby"]
+curve = SubResource("FarReturnLane")
+
+[node name="Walker1" type="PathFollow3D" parent="Neighborhood/Passersby/Lane3"]
+position = Vector3(2, 0.08, 24.05)
+rotation_mode = 0
+progress = 23
+script = ExtResource("street_walker")
+walk_speed = -1.2
+stride_phase = 3
+
+[node name="Art" parent="Neighborhood/Passersby/Lane3/Walker1" instance=ExtResource("layered_art")]
+pixel_size = 0.005699999999999999
+offset = Vector2(0, 200)
+texture = ExtResource("visitor")
+texture_filter = 3
+billboard = 1
+alpha_cut = 1
+
+[node name="Shadow" type="Sprite3D" parent="Neighborhood/Passersby/Lane3/Walker1"]
+position = Vector3(0, 0.018, 0)
+rotation_degrees = Vector3(-90, 0, 0)
+pixel_size = 0.0045
+texture = ExtResource("shadow")
+texture_filter = 3
+
+[node name="Lane0" type="Path3D" parent="Neighborhood/Traffic"]
+curve = SubResource("TrafficRoute0")
+
+[node name="Car" type="PathFollow3D" parent="Neighborhood/Traffic/Lane0"]
+position = Vector3(-17, 0.02, 16.6)
+rotation_mode = 0
+progress = 7
+script = ExtResource("street_vehicle")
+drive_speed = 3.5
+
+[node name="CarBody0" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("Street_CarBody0Mesh")
+
+[node name="CarCabin0" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(0, 1.1, 0)
+mesh = SubResource("Street_CarCabin0Mesh")
+
+[node name="Windshield0" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(0, 1.12, 0.61)
+mesh = SubResource("Street_Windshield0Mesh")
+
+[node name="Wheel0" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(-0.9, 0.29, -0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire00")
+
+[node name="Wheel1" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(0.9, 0.29, -0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire01")
+
+[node name="Wheel2" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(-0.9, 0.29, 0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire02")
+
+[node name="Wheel3" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane0/Car"]
+position = Vector3(0.9, 0.29, 0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire03")
+
+[node name="Lane1" type="Path3D" parent="Neighborhood/Traffic"]
+curve = SubResource("TrafficRoute1")
+
+[node name="Car" type="PathFollow3D" parent="Neighborhood/Traffic/Lane1"]
+position = Vector3(8, 0.02, 20.1)
+rotation_mode = 0
+progress = 32
+script = ExtResource("street_vehicle")
+drive_speed = -4.1
+
+[node name="CarBody1" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(0, 0.55, 0)
+mesh = SubResource("Street_CarBody1Mesh")
+
+[node name="CarCabin1" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(0, 1.1, 0)
+mesh = SubResource("Street_CarCabin1Mesh")
+
+[node name="Windshield1" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(0, 1.12, 0.61)
+mesh = SubResource("Street_Windshield1Mesh")
+
+[node name="Wheel0" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(-0.9, 0.29, -0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire10")
+
+[node name="Wheel1" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(0.9, 0.29, -0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire11")
+
+[node name="Wheel2" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(-0.9, 0.29, 0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire12")
+
+[node name="Wheel3" type="MeshInstance3D" parent="Neighborhood/Traffic/Lane1/Car"]
+position = Vector3(0.9, 0.29, 0.68)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("Tire13")
+
+[node name="PlayerHome" parent="Garage" instance=ExtResource("player_home")]
+
+[node name="NeighborhoodBackdrop" parent="." instance=ExtResource("backdrop")]
+
+[node name="CheckoutLine" type="Node3D" parent="."]
+
+[node name="Counter" type="Marker3D" parent="CheckoutLine"]
+position = Vector3(0, 0.08, -5.3)
+
+[node name="Waiting1" type="Marker3D" parent="CheckoutLine"]
+position = Vector3(0, 0.08, -3.9)
+
+[node name="Waiting2" type="Marker3D" parent="CheckoutLine"]
+position = Vector3(0, 0.08, -2.5)
+
+[node name="CheckoutExit" type="Node3D" parent="."]
+
+[node name="Turn" type="Marker3D" parent="CheckoutExit"]
+position = Vector3(1.85, 0.08, -5.3)
+
+[node name="Aisle" type="Marker3D" parent="CheckoutExit"]
+position = Vector3(1.85, 0.08, 8.8)
+
+[node name="Sidewalk" type="Marker3D" parent="CheckoutExit"]
+position = Vector3(1.85, 0.08, 9.8)
+
+[node name="Street" type="Marker3D" parent="CheckoutExit"]
+position = Vector3(18, 0.08, 9.8)
+
+[node name="QueueBadge" type="Label3D" parent="CustomerRoutes/BrowsingLoop/Mara"]
+visible = false
+position = Vector3(0, 2.65, 0)
+billboard = 1
+text = "1"
+font = SubResource("PreviewFont")
+font_size = 64
+pixel_size = 0.012
+modulate = Color(1, 0.94, 0.76, 1)
+outline_modulate = Color(0.16, 0.24, 0.2, 1)
+outline_size = 10
+texture_filter = 3
+
+[node name="QueueBadge" type="Label3D" parent="CustomerRoutes/BrowsingLoop/Jules"]
+visible = false
+position = Vector3(0, 2.65, 0)
+billboard = 1
+text = "1"
+font = SubResource("PreviewFont")
+font_size = 64
+pixel_size = 0.012
+modulate = Color(1, 0.94, 0.76, 1)
+outline_modulate = Color(0.16, 0.24, 0.2, 1)
+outline_size = 10
+texture_filter = 3
+
+[node name="QueueBadge" type="Label3D" parent="CustomerRoutes/BrowsingLoop/Nico"]
+visible = false
+position = Vector3(0, 2.65, 0)
+billboard = 1
+text = "1"
+font = SubResource("PreviewFont")
+font_size = 64
+pixel_size = 0.012
+modulate = Color(1, 0.94, 0.76, 1)
+outline_modulate = Color(0.16, 0.24, 0.2, 1)
+outline_size = 10
+texture_filter = 3

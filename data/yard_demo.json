@@ -1,0 +1,16 @@
+{
+  "items": [
+    {"uid":"camera","name":"Film Camera","asking_price":1800,"node":"CamerasAndRadios/Camera"},
+    {"uid":"radio","name":"Old Radio","asking_price":650,"node":"CamerasAndRadios/Radio"},
+    {"uid":"books","name":"Novel Set","asking_price":350,"node":"BooksAndRecords/Books"},
+    {"uid":"records","name":"Vinyl Records","asking_price":800,"node":"BooksAndRecords/Records"},
+    {"uid":"vase","name":"Ceramic Vase","asking_price":450,"node":"HomeAndTea/Vase"},
+    {"uid":"teapot","name":"Ceramic Teapot","asking_price":280,"node":"HomeAndTea/Teapot"},
+    {"uid":"lamp","name":"Table Lamp","asking_price":550,"node":"LightingAndClocks/Lamp"},
+    {"uid":"clock","name":"Mantel Clock","asking_price":500,"node":"LightingAndClocks/Clock"},
+    {"uid":"fan","name":"Desk Fan","asking_price":650,"node":"FansAndCookers/Fan"},
+    {"uid":"cooker","name":"Rice Cooker","asking_price":900,"node":"FansAndCookers/Cooker"},
+    {"uid":"game","name":"Board Game","asking_price":400,"node":"GamesAndBaskets/Game"},
+    {"uid":"basket","name":"Woven Basket","asking_price":180,"node":"GamesAndBaskets/Basket"}
+  ]
+}

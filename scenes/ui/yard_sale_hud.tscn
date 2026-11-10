@@ -1,0 +1,453 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/yard_sale_theme.tres" id="theme"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_camera.svg" id="camera"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_camera.svg" id="stock_camera"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_radio.svg" id="stock_radio"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_books.svg" id="stock_books"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_records.svg" id="stock_records"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_vase.svg" id="stock_vase"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_teapot.svg" id="stock_teapot"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_lamp.svg" id="stock_lamp"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_clock.svg" id="stock_clock"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_fan.svg" id="stock_fan"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_cooker.svg" id="stock_cooker"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_game.svg" id="stock_game"]
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/item_basket.svg" id="stock_basket"]
+
+[ext_resource type="Texture2D" path="res://assets/scenery_preview/seller.svg" id="portrait_body"]
+[ext_resource type="Texture2D" path="res://assets/characters/faces/neutral.svg" id="portrait_face"]
+
+[sub_resource type="AtlasTexture" id="PortraitBody"]
+atlas = ExtResource("portrait_body")
+region = Rect2(40, 16, 160, 160)
+
+[sub_resource type="AtlasTexture" id="PortraitFace"]
+atlas = ExtResource("portrait_face")
+region = Rect2(40, 16, 160, 160)
+
+[node name="YardSaleHUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("theme")
+
+[node name="Top" type="PanelContainer" parent="."]
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = -20.0
+offset_bottom = 210.0
+mouse_filter = 2
+theme_type_variation = &"HeaderPanel"
+
+[node name="Margin" type="MarginContainer" parent="Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="Top/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Top/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Top/Margin/Layout/Header"]
+layout_mode = 2
+mouse_filter = 2
+text = "SATURDAY FINDS"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Portrait" type="Control" parent="Top/Margin/Layout/Header"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+mouse_filter = 2
+texture_filter = 2
+
+[node name="Body" type="TextureRect" parent="Top/Margin/Layout/Header/Portrait"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("PortraitBody")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Face" type="TextureRect" parent="Top/Margin/Layout/Header/Portrait"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("PortraitFace")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Restart" type="Button" parent="Top/Margin/Layout/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(180, 64)
+text = "Restart day"
+theme_type_variation = &"QuietButton"
+
+[node name="Stats" type="HBoxContainer" parent="Top/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Cash" type="Label" parent="Top/Margin/Layout/Stats"]
+layout_mode = 2
+mouse_filter = 2
+text = "Cash  ₱500"
+theme_type_variation = &"CashValue"
+size_flags_horizontal = 3
+
+[node name="Stock" type="Label" parent="Top/Margin/Layout/Stats"]
+layout_mode = 2
+mouse_filter = 2
+text = "0 placed / 0 sold"
+size_flags_vertical = 4
+
+[node name="Status" type="Label" parent="Top/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+text = "Customers are browsing. An offer will arrive at the counter."
+theme_type_variation = &"Caption"
+autowrap_mode = 3
+
+[node name="OfferPanel" type="PanelContainer" parent="."]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -400.0
+offset_right = -20.0
+offset_bottom = -48.0
+
+[node name="Margin" type="MarginContainer" parent="OfferPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="OfferPanel/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="OfferPanel/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+text = "Mara is at your counter"
+theme_type_variation = &"OfferLabel"
+
+
+[node name="Item" type="HBoxContainer" parent="OfferPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Icon" type="TextureRect" parent="OfferPanel/Margin/Layout/Item"]
+layout_mode = 2
+custom_minimum_size = Vector2(88, 88)
+texture = ExtResource("camera")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Details" type="VBoxContainer" parent="OfferPanel/Margin/Layout/Item"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="Name" type="Label" parent="OfferPanel/Margin/Layout/Item/Details"]
+layout_mode = 2
+mouse_filter = 2
+text = "Film Camera"
+theme_type_variation = &"ItemTitle"
+autowrap_mode = 3
+
+[node name="Asking" type="Label" parent="OfferPanel/Margin/Layout/Item/Details"]
+layout_mode = 2
+mouse_filter = 2
+text = "Your price: ₱1,800"
+theme_type_variation = &"OfferLabel"
+
+
+[node name="Offer" type="Label" parent="OfferPanel/Margin/Layout"]
+layout_mode = 2
+mouse_filter = 2
+text = "Offers ₱1,450"
+theme_type_variation = &"OfferPrice"
+horizontal_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="OfferPanel/Margin/Layout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Accept" type="Button" parent="OfferPanel/Margin/Layout/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 80)
+text = "Accept offer"
+
+[node name="Decline" type="Button" parent="OfferPanel/Margin/Layout/Actions"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 80)
+theme_type_variation = &"QuietButton"
+text = "Decline"
+
+[node name="Help" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+text = "Scroll / pinch: yard to street | R: reset view"
+theme_type_variation = &"Caption"
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 20.0
+offset_top = -38.0
+offset_right = -20.0
+offset_bottom = -8.0
+horizontal_alignment = 1
+
+[node name="SlotButtons" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Slot0" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "CamerasAndRadios"
+tooltip_text = "Add an item to this table"
+
+[node name="Slot1" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "BooksAndRecords"
+tooltip_text = "Add an item to this table"
+
+[node name="Slot2" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "HomeAndTea"
+tooltip_text = "Add an item to this table"
+
+[node name="Slot3" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "LightingAndClocks"
+tooltip_text = "Add an item to this table"
+
+[node name="Slot4" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "FansAndCookers"
+tooltip_text = "Add an item to this table"
+
+[node name="Slot5" type="Button" parent="SlotButtons"]
+offset_right = 56.0
+offset_bottom = 56.0
+text = "+"
+theme_type_variation = &"PlusButton"
+metadata/table = "GamesAndBaskets"
+tooltip_text = "Add an item to this table"
+
+[node name="StockPanel" type="PanelContainer" parent="."]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+anchor_right = 1.0
+offset_left = 20.0
+offset_right = -20.0
+offset_top = -650.0
+offset_bottom = -48.0
+
+[node name="Margin" type="MarginContainer" parent="StockPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="Layout" type="VBoxContainer" parent="StockPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="StockPanel/Margin/Layout"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="StockPanel/Margin/Layout/Header"]
+layout_mode = 2
+text = "Stock this table"
+theme_type_variation = &"ItemTitle"
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Close" type="Button" parent="StockPanel/Margin/Layout/Header"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 64)
+text = "Close"
+theme_type_variation = &"QuietButton"
+
+[node name="Hint" type="Label" parent="StockPanel/Margin/Layout"]
+layout_mode = 2
+text = "Choose a stored belonging. Placing it is free."
+autowrap_mode = 3
+theme_type_variation = &"OfferLabel"
+
+[node name="Scroll" type="ScrollContainer" parent="StockPanel/Margin/Layout"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Choices" type="GridContainer" parent="StockPanel/Margin/Layout/Scroll"]
+layout_mode = 2
+columns = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="camera" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Film Camera
+P1800"
+icon = ExtResource("stock_camera")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="radio" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Old Radio
+P650"
+icon = ExtResource("stock_radio")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="books" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Novel Set
+P350"
+icon = ExtResource("stock_books")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="records" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Vinyl Records
+P800"
+icon = ExtResource("stock_records")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="vase" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Ceramic Vase
+P450"
+icon = ExtResource("stock_vase")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="teapot" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Ceramic Teapot
+P280"
+icon = ExtResource("stock_teapot")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="lamp" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Table Lamp
+P550"
+icon = ExtResource("stock_lamp")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="clock" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Mantel Clock
+P500"
+icon = ExtResource("stock_clock")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="fan" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Desk Fan
+P650"
+icon = ExtResource("stock_fan")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="cooker" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Rice Cooker
+P900"
+icon = ExtResource("stock_cooker")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="game" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Board Game
+P400"
+icon = ExtResource("stock_game")
+expand_icon = true
+theme_type_variation = &"StockButton"
+
+[node name="basket" type="Button" parent="StockPanel/Margin/Layout/Scroll/Choices"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 106)
+text = "Woven Basket
+P180"
+icon = ExtResource("stock_basket")
+expand_icon = true
+theme_type_variation = &"StockButton"
