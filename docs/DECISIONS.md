@@ -15,7 +15,7 @@
 | D7 | School prototype covers Chapter 1 and the beginning of Chapter 2 |
 | D8 | First playable (v0.1): one garage-sale scene, one animated customer selling a used camera; inspect, negotiate, buy or reject; cash and inventory update and save |
 | D9 | Three innovation mechanics: personality-based customer AI, risk-based inspection, dynamic market with financial pressure |
-| D10 | Claude Code is the primary developer, Codex is reviewer and secondary developer |
+| D10 | Agent roles: Astra (Systems Lead / Architecture), Sol (Feature & Screen Dev), Terra (QA, Adversarial Tests & Data), Owner (Human: art, decisions, testing, merge) |
 | D11 | Pixel art is made in Aseprite by the owner |
 | D12 | Project scope: side project (flexible timeline, quality/milestone progression over rigid school deadline) |
 | D13 | Target deliverable: standalone APK installed on Android device; Google Play listing is not required for MVP |
@@ -40,7 +40,7 @@
 | P10 | One save slot with autosave | Simplest thing that meets the requirement | Multiple slots |
 | P11 | Supplies tab holds one item (Cleaning Kit) in the prototype; store upgrades come after the MVP | Keeps the mockup's tab meaningful at low cost | Cut the tab, or build upgrades now |
 | P12 | Art drawn on a 360x640 grid and displayed at 2x | Matches the detail level of the mockup and keeps pixels crisp on common phone widths | A 180x320 grid at 4x: chunkier, less art to draw |
-| P13 | Only Claude Code edits `.tscn` files. Codex reviews, writes tests and may edit scripts in `scripts/models` when assigned | Scene files merge badly | Shared scene editing with locking |
+| P13 | Scene files (`.tscn`) have a single designated writer (Sol) to prevent merge conflicts. Terra and Astra write tests and system code without touching scene trees | Scene files merge badly | Shared scene editing with locking |
 | P14 | (See D13) The committed demo target is an APK installed on a phone. The Google Play release is deferred/post-MVP | Sideloaded APK avoids store approval delays | Make Play release part of the MVP |
 
 ## Resolved questions

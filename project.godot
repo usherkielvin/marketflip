@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="Marketflip"
+config/icon="res://assets/ui/icon-framed.png"
 run/main_scene="res://scenes/placeholder.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 

@@ -1,32 +1,30 @@
 # MARKETFLIP: responsibilities for coding agents
 
-This file applies to every agent working in this repository (Claude Code, Codex and any other). The project rules in `CLAUDE.md` and the documents in `docs/` apply to all agents equally. Read them first.
+This file applies to every agent working in this repository. The project rules in `CLAUDE.md` and the documents in `docs/` apply to all agents equally. Read them first.
 
 ## Roles
 
 | Role | Who | Responsibilities |
 |---|---|---|
-| Owner | The human developer | Approves the plan and every decision in `docs/DECISIONS.md`. Installs tools, draws the art, plays every milestone in the editor and on a phone, merges to `main` |
-| Planner | Claude Fable | Keeps the documents in `docs/` complete and consistent. Called back when a decision changes or a milestone needs detailed planning |
-| Lead developer | Claude Opus | Foundation: project settings, managers, models, save system, wiring, export. Tasks marked **O** in the roadmap |
-| Feature developer | Claude Sonnet | Screens, UI components, actors, animation, menus. Tasks marked **S** |
-| Data author | Claude Haiku | JSON content: items, customer types, events, dialogue lines. Tasks marked **H** |
-| Reviewer and second developer | Codex | Independent review of every finished task, adversarial tests, the simulation bots and balance tuning, export checks. Tasks marked **X** |
+| Owner | The human developer | Approves the plan and every decision in `docs/DECISIONS.md`. Installs tools, draws the art in Aseprite, plays every milestone in the editor and on a phone, merges to `main` |
+| Planner / Lead Architect | Astra (Codex Astra) | Foundation and systems architecture: project settings, managers (`scripts/*.gd`), models, save system, wiring, Android export. Tasks marked **O** / **A** in the roadmap |
+| Feature & UI Developer | Sol (Codex Sol) | Screens (`scenes/**`), UI components (`scripts/ui/**`), actors (`scripts/actors/**`), animations, menus. Sole designated writer for scene (`.tscn`) files. Tasks marked **S** in the roadmap |
+| Reviewer, QA & Data Author | Terra (Codex Terra) | Quality assurance & content: independent review of finished tasks, adversarial tests (`test/**`), simulation bots, `balance.json` tuning, JSON content (items, customer types, events, dialogue lines). Tasks marked **X** and **H** in the roadmap |
 
 ## Who may edit what
 
-| Path | Claude Code | Codex |
-|---|---|---|
-| `scenes/**` (`.tscn`) | Yes | No. Describe the needed change in the review |
-| `scripts/ui/**`, `scripts/actors/**` | Yes | Review only |
-| `scripts/*.gd` (managers) | Yes | Small fixes found in review, on its own branch |
-| `scripts/models/**` | Yes | Yes, when the roadmap assigns the task |
-| `test/**` | Yes | Yes |
-| `data/**` | Yes | `balance.json` during tuning; other files by review comment |
-| `docs/**` | Yes, with the owner's approval | Suggest in review |
-| `project.godot`, `android/**` | Yes | No |
+| Path | Astra (Systems) | Sol (Features & UI) | Terra (QA, Tests & Data) |
+|---|---|---|---|
+| `scenes/**` (`.tscn`) | No | Yes (Sole designated writer) | Review only |
+| `scripts/ui/**`, `scripts/actors/**` | Advisory / Review | Yes | Review only |
+| `scripts/*.gd` (managers) | Yes | Signal hooks / Review | Small fixes found in review, on review branch |
+| `scripts/models/**` | Yes | Yes, when assigned | Test helpers / Review |
+| `test/**` | Yes | Component tests | Primary author (adversarial & unit tests) |
+| `data/**` | Schema approval | No | Yes (`balance.json` tuning, items/events JSON) |
+| `docs/**` | Architecture/planning | Suggest in review | Suggest in review |
+| `project.godot`, `android/**` | Yes | Settings as needed | Review only |
 
-Two agents never edit the same file at the same time. Scene files and `project.godot` have exactly one writer.
+Two agents never edit the same file at the same time. Scene files (`.tscn`) and `project.godot` have exactly one writer.
 
 ## Branches
 
