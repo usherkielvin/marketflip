@@ -11,9 +11,9 @@ config_version=5
 [application]
 
 config/name="Marketflip"
-config/icon="res://assets/ui/icon-framed.png"
 run/main_scene="res://scenes/garage_sale.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://assets/ui/icon-framed.png"
 
 [autoload]
 
@@ -51,6 +51,6 @@ theme/custom="res://assets/ui/theme.tres"
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

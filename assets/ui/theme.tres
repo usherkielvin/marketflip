@@ -1,18 +1,17 @@
 [gd_resource type="Theme" format=3]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/Monocraft.ttf" id="1_font"]
-[ext_resource type="FontFile" path="res://assets/ui/fonts/VT323-Regular.ttf" id="2_fallback"]
+[ext_resource type="FontFile" path="res://assets/ui/fonts/NunitoSans.ttf" id="1_font"]
 
-[ext_resource type="FontFile" path="res://assets/ui/fonts/Monocraft-Bold.ttf" id="3_bold"]
 
-[sub_resource type="FontVariation" id="Font_With_Fallback"]
+[sub_resource type="FontVariation" id="Font_UI_Regular"]
+variation_opentype = {2003265652: 500.0}
 base_font = ExtResource("1_font")
-fallbacks = Array[Font]([ExtResource("2_fallback")])
 
-[sub_resource type="FontVariation" id="Font_Bold_Fallback"]
-spacing_glyph = -1
-base_font = ExtResource("3_bold")
-fallbacks = Array[Font]([ExtResource("2_fallback")])
+
+[sub_resource type="FontVariation" id="Font_UI_Bold"]
+variation_opentype = {2003265652: 750.0}
+base_font = ExtResource("1_font")
+
 
 [sub_resource type="StyleBoxFlat" id="Box_1"]
 bg_color = Color(0.184314, 0.415686, 0.639216, 1)
@@ -813,7 +812,7 @@ shadow_offset = Vector2(0, 3)
 anti_aliasing = false
 
 [resource]
-default_font = SubResource("Font_With_Fallback")
+default_font = SubResource("Font_UI_Regular")
 default_font_size = 28
 Button/styles/normal = SubResource("Box_1")
 Button/styles/hover = SubResource("Box_1")
@@ -966,12 +965,12 @@ LabelButton/base_type = &"Label"
 LabelButton/colors/font_color = Color(1, 0.964706, 0.878431, 1)
 LabelButton/font_sizes/font_size = 36
 LabelButton/colors/font_outline_color = Color(0.231373, 0.164706, 0.101961, 1)
-LabelButton/constants/outline_size = 2
+LabelButton/constants/outline_size = 0
 LabelButtonSub/base_type = &"Label"
 LabelButtonSub/colors/font_color = Color(1, 0.964706, 0.878431, 1)
 LabelButtonSub/font_sizes/font_size = 28
 LabelButtonSub/colors/font_outline_color = Color(0.231373, 0.164706, 0.101961, 1)
-LabelButtonSub/constants/outline_size = 2
+LabelButtonSub/constants/outline_size = 0
 LabelButtonDark/base_type = &"Label"
 LabelButtonDark/colors/font_color = Color(0.231373, 0.164706, 0.101961, 1)
 LabelButtonDark/font_sizes/font_size = 36
@@ -982,13 +981,13 @@ LabelButtonSubDark/font_sizes/font_size = 28
 LabelBrand/base_type = &"Label"
 LabelBrand/colors/font_color = Color(1, 0.965, 0.878, 1)
 LabelBrand/colors/font_outline_color = Color(0.231, 0.165, 0.102, 1)
-LabelBrand/constants/outline_size = 2
+LabelBrand/constants/outline_size = 0
 LabelBrand/font_sizes/font_size = 48
 LabelLogo/base_type = &"Label"
 LabelLogo/colors/font_color = Color(1, 0.965, 0.878, 1)
 LabelLogo/colors/font_outline_color = Color(0.231, 0.165, 0.102, 1)
-LabelLogo/constants/outline_size = 2
-LabelLogo/font_sizes/font_size = 24
+LabelLogo/constants/outline_size = 0
+LabelLogo/font_sizes/font_size = 28
 
 ButtonNavigation/base_type = &"Button"
 ButtonNavigation/styles/normal = SubResource("Box_29")
@@ -1005,32 +1004,32 @@ ButtonNavigation/colors/font_disabled_color = Color(0.231373, 0.164706, 0.101961
 ButtonNavigation/colors/font_focus_color = Color(1, 0.964706, 0.878431, 1)
 ButtonNavigation/font_sizes/font_size = 24
 
-LabelHeading/fonts/font = SubResource("Font_Bold_Fallback")
+LabelHeading/fonts/font = SubResource("Font_UI_Bold")
 
-LabelPrice/fonts/font = SubResource("Font_Bold_Fallback")
+LabelPrice/fonts/font = SubResource("Font_UI_Bold")
 
-LabelPositive/fonts/font = SubResource("Font_Bold_Fallback")
+LabelPositive/fonts/font = SubResource("Font_UI_Bold")
 
-LabelNegative/fonts/font = SubResource("Font_Bold_Fallback")
+LabelNegative/fonts/font = SubResource("Font_UI_Bold")
 
-LabelButton/fonts/font = SubResource("Font_Bold_Fallback")
+LabelButton/fonts/font = SubResource("Font_UI_Bold")
 
-LabelButtonSub/fonts/font = SubResource("Font_Bold_Fallback")
+LabelButtonSub/fonts/font = SubResource("Font_UI_Bold")
 
-LabelButtonDark/fonts/font = SubResource("Font_Bold_Fallback")
+LabelButtonDark/fonts/font = SubResource("Font_UI_Bold")
 
-LabelButtonSubDark/fonts/font = SubResource("Font_Bold_Fallback")
+LabelButtonSubDark/fonts/font = SubResource("Font_UI_Bold")
 
-LabelBrand/fonts/font = SubResource("Font_Bold_Fallback")
+LabelBrand/fonts/font = SubResource("Font_UI_Bold")
 
-LabelLogo/fonts/font = SubResource("Font_Bold_Fallback")
+LabelLogo/fonts/font = SubResource("Font_UI_Bold")
 
 LabelTradePrice/base_type = &"Label"
-LabelTradePrice/fonts/font = SubResource("Font_Bold_Fallback")
+LabelTradePrice/fonts/font = SubResource("Font_UI_Bold")
 LabelTradePrice/font_sizes/font_size = 32
 LabelTradePrice/colors/font_color = Color(0.231373, 0.164706, 0.101961, 1)
 
 LabelTradeNegative/base_type = &"Label"
-LabelTradeNegative/fonts/font = SubResource("Font_Bold_Fallback")
+LabelTradeNegative/fonts/font = SubResource("Font_UI_Bold")
 LabelTradeNegative/font_sizes/font_size = 32
 LabelTradeNegative/colors/font_color = Color(0.72, 0.227, 0.216, 1)
