@@ -17,7 +17,7 @@ Not in the MVP: Chapters 3 and 4, store upgrades, recurring customers, achieveme
 - Vertical slice first. v0.1 proves the whole chain (scene, trade, cash, shelf, save, phone) with one customer before anything is widened.
 - One task at a time, each with tests written first and `tools/check.ps1` passing at the end.
 - An APK goes on a real phone in Milestone 0 and again at the end of every milestone.
-- Each task below names its owner: **O** / **A** Astra (foundation and systems architecture), **S** Sol (screens, UI components, and actors), **H** / **T** Terra (data files and balance tuning), **X** Terra (independent review and adversarial tests), **You** (the owner: installs, art, playtesting, merge to main).
+- Each task below names its owner: **O** Claude Opus (foundation and systems), **S** Claude Sonnet (screens and features), **H** Claude Haiku (data files), **X** Codex (Terra for tests & QA; Astra for architecture review; Sol for secondary support), **You** (the owner: installs, art, playtesting, merge to main).
 
 ## 3. Milestones
 
