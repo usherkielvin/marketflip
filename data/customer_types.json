@@ -1,0 +1,97 @@
+{
+  "customer_types": [
+    {
+      "id": "desperate_seller",
+      "name": "Desperate Seller",
+      "intent": "sell",
+      "weight": 3,
+      "min_chapter": 2,
+      "sell": {
+        "ask_factor": [0.75, 0.90],
+        "limit_factor": [0.45, 0.60],
+        "defect_chance": 0.25
+      },
+      "patience": [2, 3],
+      "concession": [0.45, 0.65],
+      "sprite": "customer_a",
+      "lines": {
+        "greet": [
+          "Please, come in. I need to move these today.",
+          "Thank you for stopping by. Everything has to go.",
+          "Do you have a minute? I really need to sell this."
+        ],
+        "insulted": [
+          "That's not even close. I can't accept that.",
+          "Are you serious? Forget it.",
+          "That's an insult, honestly."
+        ],
+        "far": [
+          "Hmm, that's still low for me.",
+          "Can you do a little better?"
+        ],
+        "close": [
+          "We're getting closer. Please help me out.",
+          "That's almost fair. Can you go a little higher?"
+        ],
+        "deal": [
+          "Thank you. Thank you so much.",
+          "Deal. You have been kind to me."
+        ],
+        "walk": [
+          "I'll try somewhere else, then.",
+          "Maybe another buyer will come by."
+        ]
+      }
+    },
+    {
+      "id": "bargain_hunter",
+      "name": "Bargain Hunter",
+      "intent": "buy",
+      "weight": 3,
+      "min_chapter": 1,
+      "buy": {
+        "want_factor": [0.85, 1.00],
+        "opening_factor": [0.70, 0.85],
+        "budget": [200, 3000]
+      },
+      "patience": [3, 4],
+      "concession": [0.20, 0.35],
+      "sprite": "customer_b",
+      "lines": {
+        "greet": [
+          "Anything good on the shelf today?",
+          "Let me have a look around. Show me what you have.",
+          "Hi! Any bargains today?"
+        ],
+        "insulted": [
+          "That's robbery. No way.",
+          "Do you think I was born yesterday?"
+        ],
+        "far": [
+          "I'm not paying that much for it.",
+          "You'll have to come down more than that."
+        ],
+        "close": [
+          "We're close. Meet me a bit more.",
+          "Almost there. One more step?"
+        ],
+        "deal": [
+          "Sold! Nice doing business with you.",
+          "That's a fair price. Deal."
+        ],
+        "walk": [
+          "I'll think about it. Maybe next time.",
+          "Never mind, I'll pass."
+        ],
+        "too_expensive": [
+          "That's way too expensive for me.",
+          "It's out of my budget, sorry."
+        ],
+        "browse": [
+          "Nothing here fits my budget today. I'll come back.",
+          "I'll just look around and leave."
+        ]
+      }
+    }
+  ]
+}
