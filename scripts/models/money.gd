@@ -49,9 +49,17 @@ static func nice(value: float) -> int:
 	if not _configured:
 		push_error("Money.nice() called before Money.configure()")
 		return roundi(value)
-	var step: int = _step_from_mid
-	if value < _low_limit:
-		step = _step_below_low
-	elif value < _mid_limit:
-		step = _step_below_mid
+	var step: int = step_for(value)
 	return roundi(value / step) * step
+
+
+## The rounding step that applies to an amount of this size.
+static func step_for(value: float) -> int:
+	if not _configured:
+		push_error("Money.step_for() called before Money.configure()")
+		return 1
+	if value < _low_limit:
+		return _step_below_low
+	if value < _mid_limit:
+		return _step_below_mid
+	return _step_from_mid

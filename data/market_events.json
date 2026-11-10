@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "id": "brownout_season",
+      "title": "Brownout season",
+      "text": "Everyone wants a fan.",
+      "category": "appliances",
+      "multiplier": 1.30,
+      "duration_days": 3,
+      "weight": 2,
+      "min_day": 3
+    },
+    {
+      "id": "moving_season",
+      "title": "Moving season",
+      "text": "Families are packing up and clearing out their homes.",
+      "category": "home_goods",
+      "multiplier": 1.20,
+      "duration_days": 3,
+      "weight": 2,
+      "min_day": 2
+    },
+    {
+      "id": "mall_book_sale",
+      "title": "Mall book sale",
+      "text": "New paperbacks are cheap at the mall this week.",
+      "category": "books_media",
+      "multiplier": 0.80,
+      "duration_days": 2,
+      "weight": 1,
+      "min_day": 2
+    }
+  ]
+}

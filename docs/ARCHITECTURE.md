@@ -86,6 +86,7 @@ marketflip/
 │   ├── customer_types.json      archetypes and their dialogue lines
 │   ├── market_events.json
 │   ├── balance.json             every tuning constant
+│   ├── prototype_v0_1.json      the v0.1 starting state (Milestone 1 only)
 │   └── story.json               chapters, bills, dialogue, tutorial steps
 ├── assets/
 │   ├── characters/  items/  environments/  ui/  audio/
@@ -197,25 +198,79 @@ The other screens are a header, a scrolling list of rows and a close button; the
 
 ## 8. Data formats
 
+Each file has one top-level key that holds its list or table. Ranges are two-element arrays `[min, max]`; `DataLoader` rejects `[max, min]`.
+
 ```json
 // items.json
-{ "defects": { "sticky_shutter": { "name": "Sticky shutter", "value_mult": 0.6 } },
+{ "defects": { "sticky_shutter": { "name": "Sticky shutter", "value_mult": 0.60 } },
   "items": [ { "id": "film_camera", "name": "Used Film Camera", "category": "electronics",
-               "base_value": 2200, "rarity": "common", "min_level": 1,
+               "base_value": 2200, "rarity": "common", "min_level": 1, "belonging": false,
                "icon": "res://assets/items/film_camera.png",
                "description": "A working film camera with minor wear.",
                "defects": ["sticky_shutter", "lens_fungus"] } ] }
+```
 
-// customer_types.json (one entry)
-{ "id": "desperate_seller", "name": "Desperate Seller", "weight": 3, "min_chapter": 2,
+- `category` is one of `electronics`, `appliances`, `books_media`, `home_goods`, `collectibles`.
+- `belonging` is `true` for the Chapter 1 starting belongings and `false` for shop stock.
+- `rarity` is `common`, `uncommon` or `rare`.
+
+```json
+// customer_types.json  { "customer_types": [ ... ] }
+{ "id": "desperate_seller", "name": "Desperate Seller", "intent": "sell", "weight": 3, "min_chapter": 2,
   "sell": { "ask_factor": [0.75, 0.90], "limit_factor": [0.45, 0.60], "defect_chance": 0.25 },
   "patience": [2, 3], "concession": [0.45, 0.65], "sprite": "customer_a",
-  "lines": { "greet": [], "insulted": [], "far": [], "close": [], "deal": [], "walk": [] } }
+  "lines": { "greet": ["..."], "insulted": ["..."], "far": ["..."], "close": ["..."],
+             "deal": ["..."], "walk": ["..."] } }
 
-// market_events.json (one entry)
-{ "id": "brownout_season", "title": "Brownout season", "text": "Everyone wants a fan.",
-  "category": "appliances", "multiplier": 1.3, "duration_days": 3, "weight": 2, "min_day": 3 }
+{ "id": "bargain_hunter", "name": "Bargain Hunter", "intent": "buy", "weight": 3, "min_chapter": 1,
+  "buy": { "want_factor": [0.85, 1.00], "opening_factor": [0.70, 0.85], "budget": [200, 3000] },
+  "patience": [3, 4], "concession": [0.20, 0.35], "sprite": "customer_b",
+  "lines": { "greet": ["..."], "insulted": ["..."], "far": ["..."], "close": ["..."],
+             "deal": ["..."], "walk": ["..."], "too_expensive": ["..."], "browse": ["..."] } }
 ```
+
+- `intent` is `sell` (block `sell`) or `buy` (block `buy`). Only the block for the intent is present.
+- Sellers use `greet`, `insulted`, `far`, `close`, `deal`, `walk`. Buyers also use `too_expensive` (asking price above the limit times 1.5) and `browse` (no affordable item).
+- `weight` is the archetype's relative chance when customers are drawn. The value 3 on both prototype archetypes is a placeholder, to be set when customer generation is built and tuned in Milestone 4.
+
+```json
+// market_events.json  { "events": [ ... ] }
+{ "id": "brownout_season", "title": "Brownout season", "text": "Everyone wants a fan.",
+  "category": "appliances", "multiplier": 1.30, "duration_days": 3, "weight": 2, "min_day": 3 }
+```
+
+```json
+// balance.json  (grouped tables; every key is a tuning value, never a rule)
+{ "start": { "cash": 500, "shop_level": 1, "reputation": 0 },
+  "shop": { "level_2_rep": 200, "level_3_rep": 600, "prototype_max_level": 3, "shelf_capacity": 8,
+            "customers_base": 3, "customers_per_level": 1, "buyer_budget_per_level_bonus": 0.25 },
+  "reputation": { "per_deal": 10, "happy_bonus": 5, "insult_walkaway": -5, "overdue_penalty": -20 },
+  "negotiation": { "insult_ratio": 0.60, "close_ratio": 0.85, "insult_patience_loss": 2,
+                   "far_patience_loss": 1, "close_patience_loss": 1, "insult_concession_factor": 0.5, "offer_start_share": 0.80,
+                   "overpriced_factor": 1.5, "happy_patience_share": 0.5,
+                   "seller_cash_multiple": 1.5, "seller_min_apparent": 300 },
+  "valuation": { "condition_multiplier": { "poor": 0.45, "fair": 0.70, "good": 0.90, "mint": 1.10 },
+                 "nice_low_limit": 200, "nice_mid_limit": 1000,
+                 "nice_step_below_low": 5, "nice_step_below_mid": 10, "nice_step_from_mid": 50 },
+  "inspection": { "min_fee": 20, "fee_share_of_apparent": 0.05 },
+  "market": { "demand_start": 1.00, "demand_min": 0.70, "demand_max": 1.40, "daily_drift": 0.05,
+              "pull_to_one": 0.10, "event_chance_per_day": 0.25, "max_active_events": 1,
+              "rumor_lead_days": 1, "trend_window_days": 3, "trend_high": 0.10, "trend_low": -0.10 },
+  "finance": { "living_expense": 100, "grace_days": 2, "safety_net_cash_below": 50,
+               "safety_net_gift": 1000, "safety_net_uses_per_chapter": 1 },
+  "supplies": { "cleaning_kit_price": 80 } }
+```
+
+Treatment bill amounts and due days are not in `balance.json`. They live in `story.json` with the chapters.
+
+```json
+// prototype_v0_1.json  (the v0.1 starting state from ROADMAP Milestone 1)
+{ "start": { "cash": 5000, "chapter": 2 },
+  "session": { "customers_per_launch": 1 },
+  "customer": { "archetype": "desperate_seller", "item": "film_camera", "condition": "good", "ask": 1800 } }
+```
+
+The v0.1 build reads its start from this file through `StoryManager`. The scripted customer's item, condition and ask are fixed here; the hidden limit, patience, concession and defect are rolled from the archetype's ranges with the seeded customer stream. The file is replaced by `story.json` in Milestone 5.
 
 JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every money, day and count value to `int` explicitly.
 

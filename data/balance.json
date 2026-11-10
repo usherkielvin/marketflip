@@ -1,0 +1,75 @@
+{
+  "start": {
+    "cash": 500,
+    "shop_level": 1,
+    "reputation": 0
+  },
+  "shop": {
+    "level_2_rep": 200,
+    "level_3_rep": 600,
+    "prototype_max_level": 3,
+    "shelf_capacity": 8,
+    "customers_base": 3,
+    "customers_per_level": 1,
+    "buyer_budget_per_level_bonus": 0.25
+  },
+  "reputation": {
+    "per_deal": 10,
+    "happy_bonus": 5,
+    "insult_walkaway": -5,
+    "overdue_penalty": -20
+  },
+  "negotiation": {
+    "insult_ratio": 0.60,
+    "close_ratio": 0.85,
+    "insult_patience_loss": 2,
+    "far_patience_loss": 1,
+    "close_patience_loss": 1,
+    "insult_concession_factor": 0.5,
+    "offer_start_share": 0.80,
+    "overpriced_factor": 1.5,
+    "happy_patience_share": 0.5,
+    "seller_cash_multiple": 1.5,
+    "seller_min_apparent": 300
+  },
+  "valuation": {
+    "condition_multiplier": {
+      "poor": 0.45,
+      "fair": 0.70,
+      "good": 0.90,
+      "mint": 1.10
+    },
+    "nice_low_limit": 200,
+    "nice_mid_limit": 1000,
+    "nice_step_below_low": 5,
+    "nice_step_below_mid": 10,
+    "nice_step_from_mid": 50
+  },
+  "inspection": {
+    "min_fee": 20,
+    "fee_share_of_apparent": 0.05
+  },
+  "market": {
+    "demand_start": 1.00,
+    "demand_min": 0.70,
+    "demand_max": 1.40,
+    "daily_drift": 0.05,
+    "pull_to_one": 0.10,
+    "event_chance_per_day": 0.25,
+    "max_active_events": 1,
+    "rumor_lead_days": 1,
+    "trend_window_days": 3,
+    "trend_high": 0.10,
+    "trend_low": -0.10
+  },
+  "finance": {
+    "living_expense": 100,
+    "grace_days": 2,
+    "safety_net_cash_below": 50,
+    "safety_net_gift": 1000,
+    "safety_net_uses_per_chapter": 1
+  },
+  "supplies": {
+    "cleaning_kit_price": 80
+  }
+}

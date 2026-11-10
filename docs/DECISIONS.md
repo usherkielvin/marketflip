@@ -42,6 +42,7 @@
 | P12 | Art drawn on a 360x640 grid and displayed at 2x | Matches the detail level of the mockup and keeps pixels crisp on common phone widths | A 180x320 grid at 4x: chunkier, less art to draw |
 | P13 | Scene files (`.tscn`) have a single designated writer (Claude Sonnet) to prevent merge conflicts. Codex tiers (Astra, Sol, Terra) review and write tests/models without editing `.tscn` files | Scene files merge badly | Shared scene editing with locking |
 | P14 | (See D13) The committed demo target is an APK installed on a phone. The Google Play release is deferred/post-MVP | Sideloaded APK avoids store approval delays | Make Play release part of the MVP |
+| P15 | Prototype data set (task 0.5): 20 items (8 belongings, the film camera and 11 shop items); two archetypes, Desperate Seller and Bargain Hunter; three market events (Brownout season, Moving season, Mall book sale). Items carry a `belonging` flag. Archetypes carry `intent` and a `buy` or `sell` block | Enough for v0.1 (a seller) and Chapter 1 (buyers), with variety. The other archetypes and content come in later tasks | Other archetypes or item lists in the prototype |
 
 ## Resolved questions
 

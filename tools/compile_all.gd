@@ -6,7 +6,9 @@ extends SceneTree
 const SKIPPED_DIRS: Array[String] = ["res://addons", "res://.godot"]
 
 
-func _init() -> void:
+## Runs in _initialize, not _init: the autoloads are registered only once the
+## main loop starts, and managers refer to each other by autoload name.
+func _initialize() -> void:
 	var scripts: Array[String] = []
 	_collect("res://", scripts)
 	var failed: int = 0

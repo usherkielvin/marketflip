@@ -83,6 +83,8 @@ Factors for sellers multiply the item's apparent value. Factors for buyers multi
 
 Arrival mix: Chapter 1 has buyers only. From Chapter 2, sellers and buyers are equally likely, except: empty shelf means sellers only, full shelf means buyers only. A seller only brings an item whose apparent value is at most `max(cash x 1.5, 300)` so the player can always afford to engage.
 
+Prototype data (`data/customer_types.json`) holds two archetypes: Desperate Seller (chapter 2 onward) and Bargain Hunter (chapter 1 onward). The other four archetypes are added in later tasks.
+
 Recurring customers and relationships are part of the long-term vision and are not in the prototype.
 
 ## 6. Negotiation rules
@@ -131,7 +133,7 @@ The limit is never shown. The player reads it from:
 
 ## 7. Items, valuation and inspection
 
-Item definitions live in `data/items.json`: ID, name, category, base value, rarity, minimum shop level, icon, description, possible defects. Categories: electronics, appliances, books and media, home goods, collectibles. The prototype ships about 20 items.
+Item definitions live in `data/items.json`: ID, name, category, base value, rarity, minimum shop level, belonging flag, icon, description, possible defects. Categories: electronics, appliances, books and media (`books_media` in the data), home goods, collectibles. The prototype ships 20 items: 8 Chapter 1 belongings (flag `belonging: true`, base values totalling ₱7,500) and 12 shop items, including the film camera.
 
 Each physical item (an instance) records: definition, condition, hidden defect (if any), whether the defect is known, whether it was inspected, cost paid, asking price, day acquired.
 
@@ -162,7 +164,7 @@ The decision the player faces: the fee is certain and small, the loss from a lem
 
 - Each category has a demand multiplier between 0.70 and 1.40, starting at 1.00.
 - Daily update per category: random drift within plus or minus 0.05, plus a pull of 10% back toward 1.00, plus any active event effect, clamped to the band.
-- **Market events** come from `data/market_events.json`: title, news text, category, multiplier, duration in days. Example: "Brownout season" raises appliances by 30% for 3 days. When no event is active there is a 25% daily chance that one starts tomorrow. At most one event is active in the prototype.
+- **Market events** come from `data/market_events.json`: title, news text, category, multiplier, duration in days. Example: "Brownout season" raises appliances by 30% for 3 days. The prototype ships three events: Brownout season (appliances, ×1.30, 3 days), Moving season (home goods, ×1.20, 3 days) and Mall book sale (books and media, ×0.80, 2 days). When no event is active there is a 25% daily chance that one starts tomorrow. At most one event is active in the prototype.
 - **Rumors.** An event is announced one day ahead in the Prices/Trends tab, so the player can stock up or sell before it lands.
 - **Trend display.** Percent change in demand compared with 3 days earlier. +10% or more reads "High Demand", -10% or less reads "Low Demand".
 

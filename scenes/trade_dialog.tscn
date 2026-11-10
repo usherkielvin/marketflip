@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/trade_dialog.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pixel_button.tscn" id="2_button"]
+[ext_resource type="PackedScene" path="res://scenes/ui/peso_label.tscn" id="3_peso"]
+[ext_resource type="PackedScene" path="res://scenes/ui/offer_stepper.tscn" id="4_stepper"]
+[ext_resource type="PackedScene" path="res://scenes/ui/trend_badge.tscn" id="5_trend"]
+
+[node name="TradeDialog" type="PanelContainer"]
+theme_type_variation = &"PanelCream"
+script = ExtResource("1_script")
+
+[node name="VBox" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Header" type="Label" parent="VBox"]
+layout_mode = 2
+theme_type_variation = &"LabelHeading"
+text = "Trade Offer"
+horizontal_alignment = 1
+
+[node name="ItemRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ItemIcon" type="TextureRect" parent="VBox/ItemRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ItemText" type="VBoxContainer" parent="VBox/ItemRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ItemName" type="Label" parent="VBox/ItemRow/ItemText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelHeading"
+autowrap_mode = 3
+
+[node name="ItemDescription" type="Label" parent="VBox/ItemRow/ItemText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+autowrap_mode = 3
+
+[node name="TrendBadge" parent="VBox/ItemRow/ItemText" instance=ExtResource("5_trend")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InspectColumn" type="VBoxContainer" parent="VBox/ItemRow"]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+alignment = 1
+
+[node name="InspectButton" parent="VBox/ItemRow/InspectColumn" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+layout_mode = 2
+kind = 1
+
+[node name="InspectResult" type="Label" parent="VBox/ItemRow/InspectColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="PriceRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CustomerPriceBox" type="VBoxContainer" parent="VBox/PriceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="CustomerPriceCaption" type="Label" parent="VBox/PriceRow/CustomerPriceBox"]
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+text = "Asking"
+horizontal_alignment = 1
+
+[node name="CustomerPrice" parent="VBox/PriceRow/CustomerPriceBox" instance=ExtResource("3_peso")]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"LabelNegative"
+horizontal_alignment = 1
+
+[node name="OfferBox" type="VBoxContainer" parent="VBox/PriceRow"]
+layout_mode = 2
+alignment = 1
+
+[node name="OfferCaption" type="Label" parent="VBox/PriceRow/OfferBox"]
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+text = "Your offer"
+horizontal_alignment = 1
+
+[node name="OfferStepper" parent="VBox/PriceRow/OfferBox" instance=ExtResource("4_stepper")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ValueBox" type="VBoxContainer" parent="VBox/PriceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+
+[node name="ValueCaption" type="Label" parent="VBox/PriceRow/ValueBox"]
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+text = "Est. value"
+horizontal_alignment = 1
+
+[node name="EstimatedValue" parent="VBox/PriceRow/ValueBox" instance=ExtResource("3_peso")]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="VerifiedBadge" type="Label" parent="VBox/PriceRow/ValueBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"LabelCaption"
+text = "Verified"
+horizontal_alignment = 1
+
+[node name="ActionRow" type="HBoxContainer" parent="VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BuyButton" parent="VBox/ActionRow" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+kind = 0
+
+[node name="CounterButton" parent="VBox/ActionRow" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+kind = 1
+
+[node name="PassButton" parent="VBox/ActionRow" instance=ExtResource("2_button")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+kind = 2

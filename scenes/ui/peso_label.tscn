@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/peso_label.gd" id="1_script"]
+
+[node name="PesoLabel" type="Label"]
+theme_type_variation = &"LabelPrice"
+text = "₱0"
+script = ExtResource("1_script")
