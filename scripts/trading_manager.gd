@@ -1,11 +1,11 @@
 extends Node
 ## TradingManager autoload: the one open negotiation, inspection, and the
 ## single settlement of a deal (docs/GAME_DESIGN.md sections 6 and 7).
-## Milestone 1 handles customers selling to the shop.
+## Handles both a customer selling to the shop and a customer buying from the shop.
 ##
 ## Safety rules enforced here: no purchase or inspection without the cash, no
 ## purchase with a full shelf, no trade settled twice (also after a reload),
-## and counters outside the valid range are ignored.
+## no sale of an item not on the shelf, and counters outside the valid range are ignored.
 
 signal trade_opened(negotiation: Negotiation)
 signal trade_updated(negotiation: Negotiation, reaction: Negotiation.Reaction)
@@ -17,6 +17,7 @@ const REFUSED_NOT_ENOUGH_CASH: String = "not_enough_cash"
 const REFUSED_SHELF_FULL: String = "shelf_full"
 const REFUSED_ALREADY_SETTLED: String = "already_settled"
 const REFUSED_ALREADY_INSPECTED: String = "already_inspected"
+const REFUSED_ITEM_NOT_ON_SHELF: String = "item_not_on_shelf"
 
 const KEY_SETTLED: String = "settled_trade_ids"
 
@@ -38,17 +39,24 @@ func is_settled(trade_id: String) -> bool:
 	return _settled.has(trade_id)
 
 
-## Starts a negotiation with a customer who is selling. Ignored while another
+## Starts a negotiation with a customer (buying or selling). Ignored while another
 ## trade is open; refused when this trade was already settled.
 func open_trade(profile: CustomerProfile) -> void:
 	if _current != null or profile == null or profile.item == null:
 		return
-	if profile.intent != CustomerProfile.INTENT_SELL:
-		return
 	if is_settled(profile.trade_id):
 		action_refused.emit(REFUSED_ALREADY_SETTLED)
 		return
-	_current = Negotiation.for_seller(profile, DataLoader.shared().balance["negotiation"])
+	var balance_rules: Dictionary = DataLoader.shared().balance["negotiation"]
+	if profile.intent == CustomerProfile.INTENT_BUY:
+		if not InventoryManager.has_item(profile.item.uid):
+			action_refused.emit(REFUSED_ITEM_NOT_ON_SHELF)
+			return
+		_current = Negotiation.for_buyer(profile, balance_rules, profile.item.asking_price)
+	elif profile.intent == CustomerProfile.INTENT_SELL:
+		_current = Negotiation.for_seller(profile, balance_rules)
+	else:
+		return
 	trade_opened.emit(_current)
 
 
@@ -66,11 +74,14 @@ func counter_step() -> int:
 	return Money.step_for(float(_current.price))
 
 
-## The highest counter that is still valid: below the customer's price, on
-## the step grid and covered by cash. 0 when no counter is possible.
+## The highest counter that is still valid. 0 when no counter is possible.
+## When buying from a seller: below customer price, on step grid, covered by cash.
+## When selling to a buyer: the shelf item's asking price.
 func max_counter() -> int:
 	if _current == null:
 		return 0
+	if _current.intent == CustomerProfile.INTENT_BUY:
+		return _current.asking_price
 	var step: int = counter_step()
 	var ceiling: int = mini(_current.price - 1, FinanceManager.cash())
 	return maxi(0, ceiling - posmod(ceiling, step))
@@ -83,6 +94,9 @@ func suggested_counter() -> int:
 	if highest <= 0:
 		return 0
 	var share: float = float(DataLoader.shared().balance["negotiation"]["offer_start_share"])
+	if _current.intent == CustomerProfile.INTENT_BUY:
+		var target: int = Money.nice(float(_current.asking_price) * share)
+		return clampi(target, _current.price + counter_step(), highest)
 	return clampi(Money.nice(share * float(_current.price)), counter_step(), highest)
 
 
@@ -105,19 +119,19 @@ func inspect() -> void:
 	inspection_done.emit(found_defect)
 
 
-## Buy at the customer's current price.
+## Close deal at the customer's current price.
 func accept() -> void:
-	if _current == null or not _can_buy_at(_current.price):
+	if _current == null or not _can_act_at(_current.price):
 		return
 	if _current.accept():
 		_settle()
 
 
-## Offer a different price. Ignored when it is not below the customer's price.
+## Offer a different price. Ignored when outside the valid range.
 func counter(price: int) -> void:
-	if _current == null or price < 1 or price >= _current.price:
+	if _current == null:
 		return
-	if not _can_buy_at(price):
+	if not _can_act_at(price):
 		return
 	var reaction: Negotiation.Reaction = _current.counter(price)
 	if reaction == Negotiation.Reaction.INVALID:
@@ -154,11 +168,16 @@ func from_dict(data: Dictionary) -> void:
 				_settled[id] = true
 
 
-## Every check that must pass before any cash moves.
-func _can_buy_at(price: int) -> bool:
+## Every check that must pass before any transaction can settle or counter.
+func _can_act_at(price: int) -> bool:
 	if is_settled(_current.trade_id):
 		action_refused.emit(REFUSED_ALREADY_SETTLED)
 		return false
+	if _current.intent == CustomerProfile.INTENT_BUY:
+		if not InventoryManager.has_item(_current.profile.item.uid):
+			action_refused.emit(REFUSED_ITEM_NOT_ON_SHELF)
+			return false
+		return true
 	if InventoryManager.is_full():
 		action_refused.emit(REFUSED_SHELF_FULL)
 		return false
@@ -173,14 +192,18 @@ func _settle() -> void:
 	var negotiation: Negotiation = _current
 	var item: ItemInstance = negotiation.profile.item
 	_settled[negotiation.trade_id] = true
-	if not FinanceManager.spend(negotiation.deal_price, FinanceManager.TYPE_PURCHASE):
-		push_error("TradingManager: settlement of %s could not take the cash" % negotiation.trade_id)
-		_close()
-		return
-	item.cost_paid = negotiation.deal_price
-	item.asking_price = EconomyManager.estimated_value(item)
-	if not InventoryManager.add(item):
-		push_error("TradingManager: settlement of %s could not shelve the item" % negotiation.trade_id)
+	if negotiation.intent == CustomerProfile.INTENT_BUY:
+		FinanceManager.earn(negotiation.deal_price, FinanceManager.TYPE_SALE)
+		InventoryManager.remove(item.uid)
+	else:
+		if not FinanceManager.spend(negotiation.deal_price, FinanceManager.TYPE_PURCHASE):
+			push_error("TradingManager: settlement of %s could not take the cash" % negotiation.trade_id)
+			_close()
+			return
+		item.cost_paid = negotiation.deal_price
+		item.asking_price = EconomyManager.estimated_value(item)
+		if not InventoryManager.add(item):
+			push_error("TradingManager: settlement of %s could not shelve the item" % negotiation.trade_id)
 	_close()
 
 

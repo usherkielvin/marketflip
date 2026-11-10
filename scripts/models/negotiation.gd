@@ -1,7 +1,7 @@
 class_name Negotiation
 extends RefCounted
-## One negotiation, following docs/GAME_DESIGN.md section 6. Milestone 1
-## covers a customer selling to the shop; the buyer side arrives in Milestone 2.
+## One negotiation, following docs/GAME_DESIGN.md section 6.
+## Handles both a customer selling to the shop and a buyer buying from it.
 ## Once the state is not OPEN, nothing changes it.
 
 enum State { OPEN, DEAL, WALKED, PASSED }
@@ -9,10 +9,13 @@ enum Reaction { INVALID, DEAL, INSULTED, FAR, CLOSE }
 
 var trade_id: String = ""
 var profile: CustomerProfile = null
-## The customer's current price.
+var intent: String = CustomerProfile.INTENT_SELL
+## The customer's current price (seller's ask or buyer's offer).
 var price: int = 0
-## Hidden limit: the lowest price a seller accepts.
+## Hidden limit: the lowest price a seller accepts or the highest a buyer pays.
 var limit: int = 0
+## Upper bound when selling to a buyer: the shelf item's asking price.
+var asking_price: int = 0
 var patience: int = 0
 var start_patience: int = 0
 var concession: float = 0.0
@@ -29,6 +32,7 @@ static func for_seller(seller: CustomerProfile, rules: Dictionary) -> Negotiatio
 	var n: Negotiation = Negotiation.new()
 	n.profile = seller
 	n.trade_id = seller.trade_id
+	n.intent = CustomerProfile.INTENT_SELL
 	n.price = seller.opening_price
 	n.limit = mini(seller.limit, seller.opening_price)
 	n.patience = seller.patience
@@ -38,11 +42,32 @@ static func for_seller(seller: CustomerProfile, rules: Dictionary) -> Negotiatio
 	return n
 
 
+static func for_buyer(buyer: CustomerProfile, rules: Dictionary, item_asking_price: int) -> Negotiation:
+	var n: Negotiation = Negotiation.new()
+	n.profile = buyer
+	n.trade_id = buyer.trade_id
+	n.intent = CustomerProfile.INTENT_BUY
+	n.limit = buyer.limit
+	n.asking_price = item_asking_price
+	n._rules = rules
+	# If asking_price > limit * 1.5, buyer considers it far too expensive and leaves without an offer.
+	if float(item_asking_price) > float(buyer.limit) * 1.5:
+		n.state = State.WALKED
+		n.price = 0
+		n.patience = 0
+		return n
+	n.price = buyer.opening_price
+	n.patience = buyer.patience
+	n.start_patience = buyer.patience
+	n.concession = buyer.concession
+	return n
+
+
 func is_open() -> bool:
 	return state == State.OPEN
 
 
-## Buy at the customer's current price.
+## Close deal at the customer's current price.
 func accept() -> bool:
 	if state != State.OPEN:
 		return false
@@ -58,10 +83,19 @@ func pass_trade() -> bool:
 	return true
 
 
-## The player offers `p`. Valid only while open and when 1 <= p < price; the
-## cash check belongs to TradingManager. An invalid counter changes nothing.
+## The player counters with price `p`.
+## When buying from a seller: valid only if 1 <= p < price.
+## When selling to a buyer: valid only if price < p <= asking_price.
 func counter(p: int) -> Reaction:
-	if state != State.OPEN or p < 1 or p >= price:
+	if state != State.OPEN:
+		return Reaction.INVALID
+	if intent == CustomerProfile.INTENT_BUY:
+		return _counter_buyer(p)
+	return _counter_seller(p)
+
+
+func _counter_seller(p: int) -> Reaction:
+	if p < 1 or p >= price:
 		return Reaction.INVALID
 	if p >= limit:
 		deal_price = p
@@ -88,6 +122,37 @@ func counter(p: int) -> Reaction:
 		var closeness: float = (ratio - insult_ratio) / (1.0 - insult_ratio)
 		var lowered: int = Money.nice(float(price) - concession * closeness * float(price - limit))
 		price = clampi(lowered, limit, price)
+	return last_reaction
+
+
+func _counter_buyer(p: int) -> Reaction:
+	if p <= price or p > asking_price:
+		return Reaction.INVALID
+	if p <= limit:
+		deal_price = p
+		state = State.DEAL
+		last_reaction = Reaction.DEAL
+		return last_reaction
+	var insult_ratio: float = float(_rules["insult_ratio"])
+	var ratio: float = float(limit) / float(p)
+	if ratio < insult_ratio:
+		last_reaction = Reaction.INSULTED
+		patience -= int(_rules["insult_patience_loss"])
+		concession *= float(_rules["insult_concession_factor"])
+	elif ratio < float(_rules["close_ratio"]):
+		last_reaction = Reaction.FAR
+		patience -= int(_rules["far_patience_loss"])
+	else:
+		last_reaction = Reaction.CLOSE
+		patience -= int(_rules["close_patience_loss"])
+	if patience <= 0:
+		patience = 0
+		state = State.WALKED
+		return last_reaction
+	if last_reaction != Reaction.INSULTED:
+		var closeness: float = (ratio - insult_ratio) / (1.0 - insult_ratio)
+		var raised: int = Money.nice(float(price) + concession * closeness * float(limit - price))
+		price = clampi(raised, price, limit)
 	return last_reaction
 
 

@@ -35,6 +35,10 @@ func get_item(uid: String) -> ItemInstance:
 	return null
 
 
+func has_item(uid: String) -> bool:
+	return get_item(uid) != null
+
+
 ## Puts an item on the shelf. Refused when the shelf is full, the item is
 ## null or its uid is already there.
 func add(item: ItemInstance) -> bool:

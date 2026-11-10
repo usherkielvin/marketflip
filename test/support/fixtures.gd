@@ -48,6 +48,22 @@ static func seller(trade_id: String, sold_item: ItemInstance, ask: int, limit: i
 	return profile
 
 
+## A buyer profile with explicit hidden values, so tests do not depend on rolls.
+static func buyer(trade_id: String, wanted_item: ItemInstance, opening_offer: int, limit: int, patience: int = 3, concession: float = 0.5, budget: int = 10000) -> CustomerProfile:
+	var profile: CustomerProfile = CustomerProfile.new()
+	profile.trade_id = trade_id
+	profile.archetype_id = "bargain_hunter"
+	profile.display_name = "Bargain Hunter"
+	profile.intent = CustomerProfile.INTENT_BUY
+	profile.item = wanted_item
+	profile.opening_price = opening_offer
+	profile.limit = limit
+	profile.patience = patience
+	profile.concession = concession
+	profile.budget = budget
+	return profile
+
+
 ## Puts every manager back to a known new-run state with the given cash.
 static func reset_managers(cash: int, run_seed: int = 1) -> void:
 	GameManager.reset(run_seed)
