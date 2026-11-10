@@ -1,16 +1,7 @@
 # Marketflip
 
-A 2D game built with [Godot 4](https://godotengine.org/).
+Buy. Sell. Build. A 2D pixel-art buy-and-sell simulation for Android, built with Godot 4.7.2 (GDScript).
 
-## Getting started
+Start with `docs/`: GAME_DESIGN, GAME_FLOW, ARCHITECTURE, DESIGN_SYSTEM, ROADMAP. Agent rules are in `CLAUDE.md` and `AGENTS.md`.
 
-1. Install Godot 4.4 or newer.
-2. In the Godot Project Manager choose **Import** and select `project.godot`.
-
-## Layout
-
-- `scenes/` – scene files (`.tscn`)
-- `scripts/` – GDScript
-- `autoload/` – global singletons
-- `ui/` – UI scenes and themes
-- `assets/` – sprites, audio, fonts
+Open: Godot Project Manager > Import > `project.godot`.
