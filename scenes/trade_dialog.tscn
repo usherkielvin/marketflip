@@ -12,9 +12,10 @@ script = ExtResource("1_script")
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="Header" type="Label" parent="VBox"]
+visible = false
 layout_mode = 2
 theme_type_variation = &"LabelHeading"
 text = "Trade Offer"
@@ -22,11 +23,11 @@ horizontal_alignment = 1
 
 [node name="ItemRow" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="ItemIcon" type="TextureRect" parent="VBox/ItemRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_vertical = 4
 expand_mode = 1
@@ -40,10 +41,11 @@ theme_override_constants/separation = 8
 [node name="ItemName" type="Label" parent="VBox/ItemRow/ItemText"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"LabelHeading"
+theme_type_variation = &"LabelBody"
 autowrap_mode = 3
 
 [node name="ItemDescription" type="Label" parent="VBox/ItemRow/ItemText"]
+visible = false
 unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"LabelCaption"
@@ -54,7 +56,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="InspectColumn" type="VBoxContainer" parent="VBox/ItemRow"]
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 alignment = 1
 
@@ -83,13 +85,13 @@ alignment = 1
 [node name="CustomerPriceCaption" type="Label" parent="VBox/PriceRow/CustomerPriceBox"]
 layout_mode = 2
 theme_type_variation = &"LabelCaption"
-text = "Asking"
+text = "Ask"
 horizontal_alignment = 1
 
 [node name="CustomerPrice" parent="VBox/PriceRow/CustomerPriceBox" instance=ExtResource("3_peso")]
 unique_name_in_owner = true
 layout_mode = 2
-theme_type_variation = &"LabelNegative"
+theme_type_variation = &"LabelTradeNegative"
 horizontal_alignment = 1
 
 [node name="OfferBox" type="VBoxContainer" parent="VBox/PriceRow"]
@@ -114,11 +116,12 @@ alignment = 1
 [node name="ValueCaption" type="Label" parent="VBox/PriceRow/ValueBox"]
 layout_mode = 2
 theme_type_variation = &"LabelCaption"
-text = "Est. value"
+text = "Value"
 horizontal_alignment = 1
 
 [node name="EstimatedValue" parent="VBox/PriceRow/ValueBox" instance=ExtResource("3_peso")]
 unique_name_in_owner = true
+theme_type_variation = &"LabelTradePrice"
 layout_mode = 2
 horizontal_alignment = 1
 
@@ -132,7 +135,7 @@ horizontal_alignment = 1
 
 [node name="ActionRow" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 8
 
 [node name="BuyButton" parent="VBox/ActionRow" instance=ExtResource("2_button")]
 unique_name_in_owner = true

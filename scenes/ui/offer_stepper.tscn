@@ -27,6 +27,7 @@ theme_type_variation = &"PanelCream"
 [node name="Price" parent="Field" instance=ExtResource("2_peso")]
 unique_name_in_owner = true
 layout_mode = 2
+theme_type_variation = &"LabelTradePrice"
 horizontal_alignment = 1
 vertical_alignment = 1
 

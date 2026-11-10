@@ -251,6 +251,7 @@ func test_pass_button_closes_the_dialog_and_changes_nothing() -> void:
 
 func test_garage_sale_plays_one_purchase_end_to_end() -> void:
 	var scene: Node = add_child_autofree(GARAGE_SALE.instantiate())
+	scene.call("start_session", false)
 	assert_eq(_label(scene.get_node("%DayChip"), "Value"), "Day 1")
 	assert_eq(_label(scene.get_node("%CashChip"), "Value"), "₱5,000")
 	await wait_for_signal(TradingManager.trade_opened, WAIT_SECONDS)
@@ -276,12 +277,14 @@ func test_garage_sale_resumes_a_saved_purchase() -> void:
 	TradingManager.accept()
 	TestFixtures.reset_managers(1, 999)
 	var scene: Node = add_child_autofree(GARAGE_SALE.instantiate())
+	scene.call("start_session", false)
 	assert_eq(_label(scene.get_node("%CashChip"), "Value"), "₱3,200")
 	assert_eq(scene.get_node("%ShelfItems").get_child_count(), 1)
 
 
 func test_garage_sale_shows_a_toast_when_a_buy_is_refused() -> void:
 	var scene: Node = add_child_autofree(GARAGE_SALE.instantiate())
+	scene.call("start_session", false)
 	await wait_for_signal(TradingManager.trade_opened, WAIT_SECONDS)
 	FinanceManager.start_with(100)
 	(scene.get_node("%TradeDialog").get_node("%BuyButton") as Button).pressed.emit()
