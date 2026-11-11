@@ -316,7 +316,7 @@ JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every
 |---|---|---|
 | 1 | No detail here has been run against Godot 4.7.2, and the Android export requirements are not yet set up | Milestone 0 proves import, tests and export before any gameplay work |
 | 2 | GUT may not have a release that supports 4.7.2 | Check in Milestone 0. Fallback: a small in-repo test runner script; the tests only need assertions |
-| 3 | The chosen pixel font may lack the `₱` glyph | Verify in Milestone 0. Fallback: add a second font that has it as a fallback font |
+| 3 | The UI font may lack the `₱` glyph | Checked: Nunito Sans (D18) includes it. Fallback if a future font changes: add a second font that has it as a fallback font |
 | 4 | Art workload for one person | Placeholder art until the loop is fun. Side view needs one walk cycle per character. Customer variety comes from palette swaps |
 | 5 | Scene files merge badly | Only Claude Code edits `.tscn` files. One branch per task. See AGENTS.md |
 | 6 | The economy is too easy or impossible | All numbers in `balance.json`. Automated bot simulation in Milestone 4 |

@@ -23,6 +23,7 @@
 | D15 | Screen aspect ratio: 9:16 portrait target |
 | D16 | Dialogue and UI language: English |
 | D17 | Package metadata: App Name: `MarketFlip`, Developer: `UP Softwares`, Package ID: `com.upsoftwares.marketflip` |
+| D18 | One UI and dialogue font for the whole game: Nunito Sans, a modern sans-serif (`assets/ui/fonts/NunitoSans.ttf`). Replaces the earlier pixel-font rule. Pixel art is unchanged. Nunito Sans includes the `₱` sign. Decided 2026-11-11 | Owner request for a modern font. Already set as the theme font on `prototype` |
 
 ## Planner proposals, approved by the owner on 2026-11-10
 

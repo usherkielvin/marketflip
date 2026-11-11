@@ -40,7 +40,7 @@ Rules: color never carries meaning alone (trend has an arrow and a word, buttons
 
 ## 4. Typography
 
-One pixel font family for the whole game, chosen in Milestone 0. It must include the `₱` sign, digits that are easy to tell apart, and basic Latin punctuation. If the chosen font lacks `₱`, a second font is attached as a fallback for that glyph.
+One font family for the whole game: Nunito Sans (D18). It includes the `₱` sign, digits that are easy to tell apart, and basic Latin punctuation. The other fonts in `assets/ui/fonts/` (Monocraft, Pixelify Sans, VT323) are not used by the theme. If a future font lacks `₱`, a second font is attached as a fallback for that glyph.
 
 | Style | Size | Used for |
 |---|---|---|
