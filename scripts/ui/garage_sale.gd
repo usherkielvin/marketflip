@@ -137,7 +137,7 @@ func _on_customer_ready(profile: CustomerProfile) -> void:
 	_turn = 0
 	_actor = CUSTOMER_SCENE.instantiate() as CustomerActor
 	_customers.add_child(_actor)
-	_actor.set_character(profile.sprite)
+	_actor.set_character(_screens.customer_appearance if profile.sprite == "customer_a" else profile.sprite)
 	if _actor is IllustratedCustomer:
 		(_actor as IllustratedCustomer).set_held_item(profile.item)
 	_actor.arrived.connect(_on_customer_arrived)

@@ -7,6 +7,7 @@ signal session_requested(new_run: bool)
 const BUTTON: PackedScene = preload("res://scenes/ui/pixel_button.tscn")
 
 var _menu: Control
+var customer_appearance: String = "customer_salesman"
 var _inventory: PanelContainer
 var _rows: VBoxContainer
 var _settings: PanelContainer
@@ -90,6 +91,12 @@ func _build_menu() -> void:
 	var actions: VBoxContainer = VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 16)
 	panel.add_child(actions)
+	var appearance: OptionButton = OptionButton.new()
+	appearance.custom_minimum_size.y = 88
+	appearance.add_item("Customer: Salesman")
+	appearance.add_item("Customer: Classic")
+	appearance.item_selected.connect(func(index: int) -> void: customer_appearance = "customer_salesman" if index == 0 else "customer_a")
+	actions.add_child(appearance)
 	_continue = _button(actions, "Continue", PixelButton.Kind.POSITIVE, _request_continue)
 	_button(actions, "New Game", PixelButton.Kind.ACTION, _request_new)
 	_button(actions, "Settings", PixelButton.Kind.TAB, _show_settings)
