@@ -1,5 +1,5 @@
 extends GutTest
-## InventoryManager with capacity (roadmap task 1.2). INV-1, INV-2, INV-4.
+## InventoryManager with capacity (roadmap tasks 1.2 and 2.2). INV-1 to INV-4.
 
 
 func before_each() -> void:
@@ -111,3 +111,38 @@ func test_loading_more_items_than_capacity_keeps_only_what_fits() -> void:
 		rows.append(TestFixtures.item("film_camera", "good", "x-%d" % i).to_dict())
 	InventoryManager.from_dict({"items": rows})
 	assert_eq(InventoryManager.items().size(), _capacity())
+
+
+func test_set_asking_price_changes_the_price_and_signals_once() -> void:
+	InventoryManager.add(TestFixtures.item("film_camera", "good", "cam"))
+	watch_signals(InventoryManager)
+	assert_true(InventoryManager.set_asking_price("cam", 2450))
+	assert_eq(InventoryManager.get_item("cam").asking_price, 2450)
+	assert_signal_emit_count(InventoryManager, "inventory_changed", 1)
+
+
+# INV-3
+func test_set_asking_price_to_zero_or_negative_is_refused() -> void:
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "cam")
+	camera.asking_price = 2000
+	InventoryManager.add(camera)
+	watch_signals(InventoryManager)
+	assert_false(InventoryManager.set_asking_price("cam", 0))
+	assert_false(InventoryManager.set_asking_price("cam", -100))
+	assert_eq(InventoryManager.get_item("cam").asking_price, 2000)
+	assert_signal_not_emitted(InventoryManager, "inventory_changed")
+
+
+func test_set_asking_price_of_an_unknown_uid_is_refused() -> void:
+	watch_signals(InventoryManager)
+	assert_false(InventoryManager.set_asking_price("missing", 1000))
+	assert_signal_not_emitted(InventoryManager, "inventory_changed")
+
+
+func test_asking_price_survives_to_dict_and_from_dict() -> void:
+	InventoryManager.add(TestFixtures.item("film_camera", "good", "cam"))
+	InventoryManager.set_asking_price("cam", 2450)
+	var saved: Dictionary = InventoryManager.to_dict()
+	InventoryManager.reset(1)
+	InventoryManager.from_dict(saved)
+	assert_eq(InventoryManager.get_item("cam").asking_price, 2450)

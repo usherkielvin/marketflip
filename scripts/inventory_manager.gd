@@ -1,6 +1,6 @@
 extends Node
-## InventoryManager autoload: the items on the shelf and its capacity.
-## Asking-price editing arrives in Milestone 2.
+## InventoryManager autoload: the items on the shelf, their asking prices and
+## the shelf capacity.
 
 signal inventory_changed()
 
@@ -55,6 +55,17 @@ func remove(uid: String) -> bool:
 	if item == null:
 		return false
 	_items.erase(item)
+	inventory_changed.emit()
+	return true
+
+
+## Changes what the shop asks for a shelf item. Refused, with nothing changed,
+## when the price is not positive or no shelf item has this uid (INV-3).
+func set_asking_price(uid: String, price: int) -> bool:
+	var item: ItemInstance = get_item(uid)
+	if item == null or price <= 0:
+		return false
+	item.asking_price = price
 	inventory_changed.emit()
 	return true
 

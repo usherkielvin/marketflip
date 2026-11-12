@@ -5,7 +5,15 @@ extends RefCounted
 
 const CAMERA_ID: String = "film_camera"
 const CONDITION_GOOD: String = "good"
-const TEST_SAVE_DIR: String = "user://test_saves"
+const RUN_DIR_FORMAT: String = "user://test_run_%d"
+
+## Scratch folder of this test run. Every checkout of the project shares the
+## same user:// folder, so the process id keeps two suites running at the
+## same time out of each other's files. post_run.gd removes it.
+## Static vars, not constants, because the name is only known at run time;
+## the upper-case names are kept so callers read them like the constants they were.
+static var RUN_DIR: String = RUN_DIR_FORMAT % OS.get_process_id()
+static var TEST_SAVE_DIR: String = RUN_DIR.path_join("saves")
 
 
 ## Removes every file the save tests may have written.
@@ -14,6 +22,22 @@ static func clear_saves() -> void:
 		return
 	for file_name: String in DirAccess.get_files_at(TEST_SAVE_DIR):
 		DirAccess.remove_absolute(TEST_SAVE_DIR.path_join(file_name))
+
+
+## A scratch folder for one test file inside this run's folder.
+static func scratch_dir(folder: String) -> String:
+	return RUN_DIR.path_join(folder)
+
+
+## Deletes a folder and everything in it. Only for folders under RUN_DIR.
+static func remove_dir(path: String) -> void:
+	if not path.begins_with(RUN_DIR) or not DirAccess.dir_exists_absolute(path):
+		return
+	for sub: String in DirAccess.get_directories_at(path):
+		remove_dir(path.path_join(sub))
+	for file_name: String in DirAccess.get_files_at(path):
+		DirAccess.remove_absolute(path.path_join(file_name))
+	DirAccess.remove_absolute(path)
 
 
 static func loader() -> DataLoader:

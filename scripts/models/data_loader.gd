@@ -28,6 +28,13 @@ const BALANCE_INT_KEYS: Dictionary = {
 	"supplies": ["cleaning_kit_price"],
 }
 
+## balance.json keys that must exist and be numbers (fractions allowed), by section.
+const BALANCE_NUMBER_KEYS: Dictionary = {
+	"shop": ["buyer_budget_per_level_bonus"],
+	"negotiation": ["insult_ratio", "close_ratio", "insult_concession_factor", "offer_start_share",
+			"overpriced_factor", "seller_cash_multiple"],
+}
+
 var errors: PackedStringArray = PackedStringArray()
 var balance: Dictionary = {}
 var defects: Dictionary = {}
@@ -126,6 +133,10 @@ func load_balance(path: String) -> void:
 		var block: Dictionary = _get_dict(root, section, "")
 		for key: String in BALANCE_INT_KEYS[section]:
 			_get_int(block, key, section, -INF)
+	for section: String in BALANCE_NUMBER_KEYS:
+		var block: Dictionary = _get_dict(root, section, "") if root.get(section) is Dictionary else {}
+		for key: String in BALANCE_NUMBER_KEYS[section]:
+			_get_number(block, key, section, 0.0, INF, false)
 	var valuation: Dictionary = root.get("valuation", {}) if root.get("valuation") is Dictionary else {}
 	for key: String in ["nice_step_below_low", "nice_step_below_mid", "nice_step_from_mid", "nice_low_limit"]:
 		if valuation.get(key) is int and int(valuation[key]) < 1:

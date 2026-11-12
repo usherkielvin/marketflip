@@ -2,7 +2,7 @@ extends GutTest
 ## Negotiation, buyer side (roadmap task 2.1). NEG-8, NEG-9, NEG-10, TRD-5.
 ## Following docs/GAME_DESIGN.md section 6:
 ## - limit = min(willing, budget)
-## - if asking_price > limit * 1.5, buyer leaves without offer
+## - if asking_price > limit * overpriced_factor (balance.json), buyer leaves without offer
 ## - counter valid only if offer < p <= asking_price
 ## - if p <= limit -> deal at p
 ## - otherwise ratio = limit / p, with far (< 0.85) and close (>= 0.85)
@@ -50,6 +50,20 @@ func test_asking_price_far_above_limit_leaves_without_an_offer() -> void:
 	assert_eq(n.state, Negotiation.State.WALKED)
 	assert_false(n.is_open())
 	assert_eq(n.price, 0)
+	assert_eq(n.last_reaction, Negotiation.Reaction.TOO_EXPENSIVE)
+
+
+# NEG-9: the threshold is negotiation.overpriced_factor from balance.json
+func test_too_expensive_threshold_comes_from_balance() -> void:
+	var rules: Dictionary = _rules().duplicate()
+	rules["overpriced_factor"] = 2.0
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "item-cam")
+	var b: CustomerProfile = TestFixtures.buyer("trade-b1", camera, 800, 1000)
+	# 1,900 is above 1.5 x 1,000 but below 2.0 x 1,000.
+	assert_true(Negotiation.for_buyer(b, rules, 1900).is_open())
+	assert_false(Negotiation.for_buyer(b, rules, 2100).is_open())
+	# Exactly at the threshold the buyer still makes an offer.
+	assert_true(Negotiation.for_buyer(b, rules, 2000).is_open())
 
 
 func test_counter_above_asking_price_or_below_offer_is_invalid() -> void:
@@ -114,6 +128,88 @@ func test_successful_sale_through_trading_manager() -> void:
 	assert_true(TradingManager.is_settled("trade-b1"))
 	assert_false(InventoryManager.has_item("item-cam"))
 	assert_eq(FinanceManager.cash(), initial_cash + 1400)
+	var entry: Dictionary = FinanceManager.ledger().back()
+	assert_eq(entry["type"], FinanceManager.TYPE_SALE)
+	assert_eq(entry["profit"], 1400 - 1200, "TRD-5: profit recorded")
+
+
+# TRD-5 with a belonging: cost 0, so the whole price is profit
+func test_selling_a_belonging_records_the_whole_price_as_profit() -> void:
+	var fan: ItemInstance = TestFixtures.item("desk_fan", "good", "item-fan")
+	fan.asking_price = 600
+	InventoryManager.add(fan)
+	TradingManager.open_trade(TestFixtures.buyer("trade-b2", fan, 450, 550))
+	TradingManager.accept()
+	assert_eq(FinanceManager.ledger().back()["profit"], 450)
+
+
+# NEG-9 through the manager: no offer, so no dialog; the trade closes at once
+func test_too_expensive_buyer_closes_without_opening_a_trade() -> void:
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "item-cam")
+	camera.asking_price = 5000
+	InventoryManager.add(camera)
+	watch_signals(TradingManager)
+	TradingManager.open_trade(TestFixtures.buyer("trade-b3", camera, 800, 1000))
+	assert_null(TradingManager.current())
+	assert_signal_not_emitted(TradingManager, "trade_opened")
+	assert_signal_emit_count(TradingManager, "trade_closed", 1)
+	var closed: Negotiation = get_signal_parameters(TradingManager, "trade_closed", 0)[0]
+	assert_eq(closed.state, Negotiation.State.WALKED)
+	assert_eq(closed.last_reaction, Negotiation.Reaction.TOO_EXPENSIVE)
+	assert_eq(FinanceManager.cash(), 5000)
+	assert_true(InventoryManager.has_item("item-cam"))
+	assert_false(TradingManager.is_settled("trade-b3"))
+
+
+# A buyer with nothing affordable on the shelf browses and leaves.
+func test_browsing_buyer_closes_without_opening_a_trade() -> void:
+	var browser: CustomerProfile = TestFixtures.buyer("trade-b4", null, 0, 0)
+	watch_signals(TradingManager)
+	TradingManager.open_trade(browser)
+	assert_null(TradingManager.current())
+	assert_signal_not_emitted(TradingManager, "trade_opened")
+	assert_signal_emit_count(TradingManager, "trade_closed", 1)
+	var closed: Negotiation = get_signal_parameters(TradingManager, "trade_closed", 0)[0]
+	assert_eq(closed.state, Negotiation.State.WALKED)
+	assert_eq(closed.last_reaction, Negotiation.Reaction.BROWSE)
+	assert_eq(FinanceManager.cash(), 5000)
+
+
+# NEG-10: over 1,000 generated buyers, haggled at random, the offer never
+# exceeds the limit and the limit never exceeds the budget.
+func test_offer_never_exceeds_the_limit_or_the_budget() -> void:
+	var haggle: RandomNumberGenerator = RandomNumberGenerator.new()
+	haggle.seed = 10
+	var deals: int = 0
+	for run_seed: int in 1000:
+		TestFixtures.reset_managers(5000, run_seed)
+		# A full shelf only brings buyers.
+		for i: int in InventoryManager.capacity():
+			var stock: ItemInstance = TestFixtures.item("film_camera", "good", "stock-%d" % i)
+			stock.asking_price = 1500 + 100 * i
+			InventoryManager.add(stock)
+		CustomerManager.begin_day(run_seed, 2, 0, 1, 2, 1)
+		var buyer: CustomerProfile = CustomerManager.next_customer()
+		assert_eq(buyer.intent, CustomerProfile.INTENT_BUY)
+		assert_lte(buyer.limit, buyer.budget)
+		assert_lte(buyer.opening_price, buyer.limit)
+		TradingManager.open_trade(buyer)
+		var n: Negotiation = TradingManager.current()
+		while n != null and n.is_open():
+			assert_lte(n.price, n.limit)
+			var low: int = n.price + 1
+			var high: int = n.asking_price
+			if low > high:
+				TradingManager.accept()
+			else:
+				TradingManager.counter(haggle.randi_range(low, high))
+			n = TradingManager.current()
+		if TradingManager.is_settled(buyer.trade_id):
+			deals += 1
+			var sale: Dictionary = FinanceManager.ledger().back()
+			assert_lte(int(sale["amount"]), buyer.limit)
+			assert_lte(int(sale["amount"]), buyer.budget)
+	assert_gt(deals, 0, "some haggles end in a sale")
 
 
 func test_sale_refused_if_item_not_on_shelf() -> void:
@@ -139,3 +235,18 @@ func test_sale_refused_if_already_settled() -> void:
 	InventoryManager.add(camera)
 	TradingManager.open_trade(b)
 	assert_null(TradingManager.current())
+
+
+# Buyers already judge by true value (GAME_DESIGN section 7), so inspecting
+# the shelf item during a sale reveals the defect but never moves the offer.
+func test_inspecting_during_a_sale_does_not_change_the_buyers_prices() -> void:
+	var lemon: ItemInstance = TestFixtures.item("film_camera", "good", "item-lemon", "lens_fungus")
+	lemon.asking_price = 1000
+	InventoryManager.add(lemon)
+	TradingManager.open_trade(TestFixtures.buyer("trade-b5", lemon, 700, 900))
+	TradingManager.inspect()
+	var n: Negotiation = TradingManager.current()
+	assert_true(lemon.defect_known)
+	assert_eq(n.price, 700)
+	assert_eq(n.limit, 900)
+	assert_true(n.is_open())

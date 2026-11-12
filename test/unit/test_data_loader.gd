@@ -1,12 +1,12 @@
 extends GutTest
 ## DAT-1 to DAT-3 (docs/TEST_PLAN.md).
 
-const FIXTURE_DIR: String = "user://test_data_loader"
+var _fixture_dir: String = TestFixtures.scratch_dir("data_loader")
 
 
 func before_each() -> void:
 	_clear_fixtures()
-	DirAccess.make_dir_recursive_absolute(FIXTURE_DIR)
+	DirAccess.make_dir_recursive_absolute(_fixture_dir)
 
 
 func after_all() -> void:
@@ -49,7 +49,7 @@ func test_reversed_range_names_file_and_field() -> void:
 	customer["patience"] = [3, 2]
 	_write_json("customer_types.json", {"customer_types": [customer]})
 	var loader: DataLoader = DataLoader.new()
-	loader.load_customer_types(FIXTURE_DIR.path_join("customer_types.json"))
+	loader.load_customer_types(_fixture_dir.path_join("customer_types.json"))
 	assert_true(_has_error(loader.errors, "customer_types.json", "customer_types[0].patience"), "errors: %s" % [loader.errors])
 
 
@@ -82,7 +82,7 @@ func test_fractional_whole_number_is_an_error() -> void:
 
 
 func test_malformed_json_is_an_error() -> void:
-	var file: FileAccess = FileAccess.open(FIXTURE_DIR.path_join("items.json"), FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_fixture_dir.path_join("items.json"), FileAccess.WRITE)
 	file.store_string("{ not json")
 	file.close()
 	var errors: PackedStringArray = _load_items_errors()
@@ -97,8 +97,16 @@ func test_missing_file_is_an_error() -> void:
 func test_missing_balance_key_used_by_code_is_an_error() -> void:
 	_write_json("balance.json", {"valuation": {"nice_low_limit": 200}})
 	var loader: DataLoader = DataLoader.new()
-	loader.load_balance(FIXTURE_DIR.path_join("balance.json"))
+	loader.load_balance(_fixture_dir.path_join("balance.json"))
 	assert_true(_has_error(loader.errors, "balance.json", "valuation.nice_mid_limit"), "errors: %s" % [loader.errors])
+
+
+func test_missing_balance_fraction_used_by_customers_is_an_error() -> void:
+	_write_json("balance.json", {"shop": {"customers_base": 3}, "negotiation": {"insult_ratio": 0.6}})
+	var loader: DataLoader = DataLoader.new()
+	loader.load_balance(_fixture_dir.path_join("balance.json"))
+	for field: String in ["negotiation.overpriced_factor", "negotiation.seller_cash_multiple", "shop.buyer_budget_per_level_bonus"]:
+		assert_true(_has_error(loader.errors, "balance.json", field), "%s, errors: %s" % [field, loader.errors])
 
 
 # DAT-3
@@ -164,12 +172,12 @@ func _write_items(items: Array) -> void:
 
 func _load_items_errors() -> PackedStringArray:
 	var loader: DataLoader = DataLoader.new()
-	loader.load_items(FIXTURE_DIR.path_join("items.json"))
+	loader.load_items(_fixture_dir.path_join("items.json"))
 	return loader.errors
 
 
 func _write_json(file_name: String, data: Dictionary) -> void:
-	var file: FileAccess = FileAccess.open(FIXTURE_DIR.path_join(file_name), FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_fixture_dir.path_join(file_name), FileAccess.WRITE)
 	file.store_string(JSON.stringify(data))
 	file.close()
 
@@ -183,8 +191,8 @@ func _has_error(errors: PackedStringArray, file_name: String, field: String) -> 
 
 
 func _clear_fixtures() -> void:
-	if not DirAccess.dir_exists_absolute(FIXTURE_DIR):
+	if not DirAccess.dir_exists_absolute(_fixture_dir):
 		return
-	for file_name: String in DirAccess.get_files_at(FIXTURE_DIR):
-		DirAccess.remove_absolute(FIXTURE_DIR.path_join(file_name))
-	DirAccess.remove_absolute(FIXTURE_DIR)
+	for file_name: String in DirAccess.get_files_at(_fixture_dir):
+		DirAccess.remove_absolute(_fixture_dir.path_join(file_name))
+	DirAccess.remove_absolute(_fixture_dir)

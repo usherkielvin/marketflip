@@ -7,7 +7,12 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/make_placeholders.gd
 ##   godot --headless --path . --import
 ##
-## It overwrites the files it writes. Do not run it once real art is in place.
+## A file that already exists is never replaced: real art lives under the same
+## names (docs/DECISIONS.md, D19), so the tool only fills in what is missing
+## and prints every file it skipped. User arguments, after a lone `--`:
+##   --overwrite   replace existing files too. This destroys real art.
+##   --out=DIR     write under DIR instead of res://assets, for a dry run in a
+##                 scratch folder, e.g. --out=user://placeholder_test
 
 const FRAME: Vector2i = Vector2i(48, 64)
 ## Rows of a character sheet, top to bottom, with their frame counts. The
@@ -41,6 +46,15 @@ const GROUND: Color = Color("b98a56")
 const SKIN: Color = Color("d9a066")
 const CLEAR: Color = Color(0, 0, 0, 0)
 
+const ASSETS_ROOT: String = "res://assets"
+const ARG_OVERWRITE: String = "--overwrite"
+const ARG_OUT: String = "--out="
+
+var _overwrite: bool = false
+var _root: String = ASSETS_ROOT
+var _written: int = 0
+var _skipped: PackedStringArray = PackedStringArray()
+
 const CATEGORY_COLORS: Dictionary = {
 	"electronics": Color("3b82c4"),
 	"appliances": Color("3fa34d"),
@@ -51,6 +65,15 @@ const CATEGORY_COLORS: Dictionary = {
 
 
 func _init() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == ARG_OVERWRITE:
+			_overwrite = true
+		elif arg.begins_with(ARG_OUT):
+			_root = arg.trim_prefix(ARG_OUT).trim_suffix("/")
+		else:
+			printerr("make_placeholders: unknown argument %s" % arg)
+			quit(1)
+			return
 	_make_dirs()
 	_background()
 	_stall()
@@ -60,13 +83,15 @@ func _init() -> void:
 	_character_sheet("customer_b", POSITIVE)
 	_item_icons()
 	_ui_icons()
-	print("make_placeholders: done")
+	for path: String in _skipped:
+		print("make_placeholders: skipped %s (already exists)" % path)
+	print("make_placeholders: done, %d written, %d skipped" % [_written, _skipped.size()])
 	quit(0)
 
 
 func _make_dirs() -> void:
 	for dir: String in ["environments", "characters", "items", "ui/icons"]:
-		DirAccess.make_dir_recursive_absolute("res://assets/" + dir)
+		DirAccess.make_dir_recursive_absolute(_root.path_join(dir))
 
 
 func _new(width: int, height: int, fill: Color = CLEAR) -> Image:
@@ -75,10 +100,18 @@ func _new(width: int, height: int, fill: Color = CLEAR) -> Image:
 	return image
 
 
+## `path` names the final asset under res://assets; it is written under the
+## chosen root, and only when nothing is there yet or --overwrite was given.
 func _save(image: Image, path: String) -> void:
-	var error: Error = image.save_png(path)
+	var target: String = _root + path.trim_prefix(ASSETS_ROOT)
+	if FileAccess.file_exists(target) and not _overwrite:
+		_skipped.append(target)
+		return
+	var error: Error = image.save_png(target)
 	if error != OK:
-		printerr("make_placeholders: could not write %s (error %d)" % [path, error])
+		printerr("make_placeholders: could not write %s (error %d)" % [target, error])
+		return
+	_written += 1
 
 
 func _background() -> void:

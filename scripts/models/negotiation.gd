@@ -5,7 +5,10 @@ extends RefCounted
 ## Once the state is not OPEN, nothing changes it.
 
 enum State { OPEN, DEAL, WALKED, PASSED }
-enum Reaction { INVALID, DEAL, INSULTED, FAR, CLOSE }
+## TOO_EXPENSIVE and BROWSE are buyers who leave without making an offer:
+## the asking price is above their limit times negotiation.overpriced_factor,
+## or nothing on the shelf fits their budget.
+enum Reaction { INVALID, DEAL, INSULTED, FAR, CLOSE, TOO_EXPENSIVE, BROWSE }
 
 var trade_id: String = ""
 var profile: CustomerProfile = null
@@ -50,16 +53,29 @@ static func for_buyer(buyer: CustomerProfile, rules: Dictionary, item_asking_pri
 	n.limit = buyer.limit
 	n.asking_price = item_asking_price
 	n._rules = rules
-	# If asking_price > limit * 1.5, buyer considers it far too expensive and leaves without an offer.
-	if float(item_asking_price) > float(buyer.limit) * 1.5:
+	# Far too expensive: the buyer leaves without an offer.
+	if float(item_asking_price) > float(buyer.limit) * float(rules["overpriced_factor"]):
 		n.state = State.WALKED
 		n.price = 0
 		n.patience = 0
+		n.last_reaction = Reaction.TOO_EXPENSIVE
 		return n
 	n.price = buyer.opening_price
 	n.patience = buyer.patience
 	n.start_patience = buyer.patience
 	n.concession = buyer.concession
+	return n
+
+
+## A buyer who found nothing on the shelf within their budget: they browse
+## and leave. The negotiation is closed from the start.
+static func for_browser(buyer: CustomerProfile) -> Negotiation:
+	var n: Negotiation = Negotiation.new()
+	n.profile = buyer
+	n.trade_id = buyer.trade_id
+	n.intent = CustomerProfile.INTENT_BUY
+	n.state = State.WALKED
+	n.last_reaction = Reaction.BROWSE
 	return n
 
 
@@ -156,10 +172,11 @@ func _counter_buyer(p: int) -> Reaction:
 	return last_reaction
 
 
-## A defect was found: the ask and the limit are recomputed from the true
+## A defect was found: a seller's ask and limit are recomputed from the true
 ## value. The price only ever drops; a price already conceded is kept.
+## A buyer already judged the item by its true value, so nothing changes.
 func apply_inspection(true_value: int) -> void:
-	if state != State.OPEN or profile == null:
+	if state != State.OPEN or profile == null or intent != CustomerProfile.INTENT_SELL:
 		return
 	var new_ask: int = maxi(1, Money.nice(float(true_value) * profile.ask_factor))
 	var new_limit: int = Money.nice(float(true_value) * profile.limit_factor)

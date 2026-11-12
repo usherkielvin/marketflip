@@ -2,19 +2,19 @@ extends GutTest
 ## data/prototype_v0_1.json: the v0.1 starting state from docs/ROADMAP.md
 ## (Milestone 1). Same rules as DAT-1 to DAT-3 for the other data files.
 
-const FIXTURE_DIR: String = "user://test_prototype_data"
+var _fixture_dir: String = TestFixtures.scratch_dir("prototype_data")
 const FILE_NAME: String = "prototype_v0_1.json"
 
 
 func before_each() -> void:
-	DirAccess.make_dir_recursive_absolute(FIXTURE_DIR)
+	DirAccess.make_dir_recursive_absolute(_fixture_dir)
 
 
 func after_all() -> void:
-	if DirAccess.dir_exists_absolute(FIXTURE_DIR):
-		for file_name: String in DirAccess.get_files_at(FIXTURE_DIR):
-			DirAccess.remove_absolute(FIXTURE_DIR.path_join(file_name))
-		DirAccess.remove_absolute(FIXTURE_DIR)
+	if DirAccess.dir_exists_absolute(_fixture_dir):
+		for file_name: String in DirAccess.get_files_at(_fixture_dir):
+			DirAccess.remove_absolute(_fixture_dir.path_join(file_name))
+		DirAccess.remove_absolute(_fixture_dir)
 
 
 func _valid() -> Dictionary:
@@ -27,13 +27,13 @@ func _valid() -> Dictionary:
 
 ## Loads the shipped data, then the given prototype block in place of the shipped one.
 func _errors_for(prototype: Dictionary) -> PackedStringArray:
-	var file: FileAccess = FileAccess.open(FIXTURE_DIR.path_join(FILE_NAME), FileAccess.WRITE)
+	var file: FileAccess = FileAccess.open(_fixture_dir.path_join(FILE_NAME), FileAccess.WRITE)
 	file.store_string(JSON.stringify(prototype))
 	file.close()
 	var loader: DataLoader = DataLoader.new()
 	loader.load_all()
 	loader.errors.clear()
-	loader.load_prototype(FIXTURE_DIR.path_join(FILE_NAME))
+	loader.load_prototype(_fixture_dir.path_join(FILE_NAME))
 	return loader.errors
 
 

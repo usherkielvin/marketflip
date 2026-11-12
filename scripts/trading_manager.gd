@@ -41,21 +41,32 @@ func is_settled(trade_id: String) -> bool:
 
 ## Starts a negotiation with a customer (buying or selling). Ignored while another
 ## trade is open; refused when this trade was already settled.
+## A buyer who makes no offer (nothing affordable on the shelf, or the asking
+## price far too high) opens nothing: trade_closed is emitted at once with the
+## outcome WALKED and the reason in Negotiation.last_reaction.
 func open_trade(profile: CustomerProfile) -> void:
-	if _current != null or profile == null or profile.item == null:
+	if _current != null or profile == null:
+		return
+	if profile.item == null and profile.intent != CustomerProfile.INTENT_BUY:
 		return
 	if is_settled(profile.trade_id):
 		action_refused.emit(REFUSED_ALREADY_SETTLED)
 		return
 	var balance_rules: Dictionary = DataLoader.shared().balance["negotiation"]
 	if profile.intent == CustomerProfile.INTENT_BUY:
-		if not InventoryManager.has_item(profile.item.uid):
+		if profile.item == null:
+			_current = Negotiation.for_browser(profile)
+		elif not InventoryManager.has_item(profile.item.uid):
 			action_refused.emit(REFUSED_ITEM_NOT_ON_SHELF)
 			return
-		_current = Negotiation.for_buyer(profile, balance_rules, profile.item.asking_price)
+		else:
+			_current = Negotiation.for_buyer(profile, balance_rules, profile.item.asking_price)
 	elif profile.intent == CustomerProfile.INTENT_SELL:
 		_current = Negotiation.for_seller(profile, balance_rules)
 	else:
+		return
+	if not _current.is_open():
+		_close()
 		return
 	trade_opened.emit(_current)
 
@@ -193,7 +204,10 @@ func _settle() -> void:
 	var item: ItemInstance = negotiation.profile.item
 	_settled[negotiation.trade_id] = true
 	if negotiation.intent == CustomerProfile.INTENT_BUY:
-		FinanceManager.earn(negotiation.deal_price, FinanceManager.TYPE_SALE)
+		if not FinanceManager.record_sale(negotiation.deal_price, item.cost_paid):
+			push_error("TradingManager: settlement of %s could not record the sale" % negotiation.trade_id)
+			_close()
+			return
 		InventoryManager.remove(item.uid)
 	else:
 		if not FinanceManager.spend(negotiation.deal_price, FinanceManager.TYPE_PURCHASE):

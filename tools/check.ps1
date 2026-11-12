@@ -25,6 +25,13 @@ function Invoke-Step {
     Write-Host "PASS: $Name" -ForegroundColor Green
 }
 
+# Priming import. In a fresh checkout Godot loads the project theme before it
+# has imported the theme's font, so the first import reports errors that are
+# gone once the font is in .godot/imported. This pass fills the import cache;
+# its output is not judged. The checked import below must then be clean.
+Write-Host '== Priming import ==' -ForegroundColor Cyan
+& $godot --headless --path $projectRoot --import 2>&1 | Out-Null
+
 Invoke-Step -Name 'Import' -GodotArgs @('--import')
 Invoke-Step -Name 'Compile scripts' -GodotArgs @('--script', 'res://tools/compile_all.gd')
 Invoke-Step -Name 'Tests' -GodotArgs @('--script', 'res://addons/gut/gut_cmdln.gd', '-gconfig=res://.gutconfig.json')

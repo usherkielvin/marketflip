@@ -259,16 +259,20 @@ func test_garage_sale_plays_one_purchase_end_to_end() -> void:
 	assert_true(dialog.visible)
 	assert_eq(_label(dialog, "CustomerPrice"), "₱1,800")
 	assert_ne(_label(scene.get_node("%SpeechBubble"), "Text"), "", "the customer greets the player")
+	watch_signals(CustomerManager)
 	(dialog.get_node("%BuyButton") as Button).pressed.emit()
 	assert_eq(_label(scene.get_node("%CashChip"), "Value"), "₱3,200")
 	assert_eq(scene.get_node("%ShelfItems").get_child_count(), 1)
 	assert_eq(_label(scene, "ShelfCount"), "1/%d" % InventoryManager.capacity())
 	assert_false(dialog.visible)
 	assert_true(SaveManager.has_save(), "the purchase is saved at once")
-	var customers: Node = scene.get_node("%Customers")
-	await wait_until(func() -> bool: return customers.get_child_count() == 0, WAIT_SECONDS)
-	assert_eq(customers.get_child_count(), 0, "the customer has left")
-	assert_true((scene.get_node("%DayPrompt") as Control).visible)
+	# A day has several customers (task 2.2): once the camera seller has left,
+	# the next customer of the day walks in.
+	await wait_for_signal(CustomerManager.customer_ready, WAIT_SECONDS)
+	assert_signal_emit_count(CustomerManager, "customer_ready", 1, "the camera seller has left")
+	assert_eq((get_signal_parameters(CustomerManager, "customer_ready", 0)[0] as CustomerProfile).trade_id, "d1-c1")
+	await wait_process_frames(1)
+	assert_eq(scene.get_node("%Customers").get_child_count(), 1, "only the next customer is in the lane")
 
 
 func test_garage_sale_resumes_a_saved_purchase() -> void:
