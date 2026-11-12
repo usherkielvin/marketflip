@@ -69,10 +69,6 @@ On taller phones the extra height goes to the scene area. Nothing else stretches
 
 Tabs are disabled in `TRADING`. Pause is available in every state except `MENU`.
 
-Returning to `MENU` (Save and Quit to Menu) is not a transition in this table: it leaves the running game, and New Game or Continue starts the machine again from `MENU`. Continue lands in `DAY_IDLE`, or in `DAY_OPEN` when customers were already served that day.
-
-Closing the day (`close_day`) builds the summary, advances the day and autosaves before `DAY_SUMMARY` is shown, so quitting on the summary resumes at the next day.
-
 ## 5. Customer actor states
 
 The customer on screen follows a small state machine. Movement is a tween between three markers; there is no physics or pathfinding.

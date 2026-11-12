@@ -5,10 +5,13 @@ extends RefCounted
 ## Once the state is not OPEN, nothing changes it.
 
 enum State { OPEN, DEAL, WALKED, PASSED }
-## TOO_EXPENSIVE and BROWSE are buyers who leave without making an offer:
-## the asking price is above their limit times negotiation.overpriced_factor,
-## or nothing on the shelf fits their budget.
-enum Reaction { INVALID, DEAL, INSULTED, FAR, CLOSE, TOO_EXPENSIVE, BROWSE }
+enum Reaction { INVALID, DEAL, INSULTED, FAR, CLOSE }
+
+## Why a buyer left without making an offer. The values are also the names of
+## the line lists in data/customer_types.json.
+const NO_OFFER_NONE: String = ""
+const NO_OFFER_TOO_EXPENSIVE: String = "too_expensive"
+const NO_OFFER_BROWSE: String = "browse"
 
 var trade_id: String = ""
 var profile: CustomerProfile = null
@@ -26,6 +29,8 @@ var state: State = State.OPEN
 ## The agreed price once the state is DEAL.
 var deal_price: int = 0
 var last_reaction: Reaction = Reaction.INVALID
+## Set when a buyer left at once without an offer; the state is then WALKED.
+var no_offer: String = NO_OFFER_NONE
 
 ## The "negotiation" block of balance.json.
 var _rules: Dictionary = {}
@@ -53,30 +58,28 @@ static func for_buyer(buyer: CustomerProfile, rules: Dictionary, item_asking_pri
 	n.limit = buyer.limit
 	n.asking_price = item_asking_price
 	n._rules = rules
-	# Far too expensive: the buyer leaves without an offer.
+	# Out of reach: the buyer leaves without an offer.
 	if float(item_asking_price) > float(buyer.limit) * float(rules["overpriced_factor"]):
 		n.state = State.WALKED
 		n.price = 0
 		n.patience = 0
-		n.last_reaction = Reaction.TOO_EXPENSIVE
+		n.no_offer = _no_offer_reason(buyer)
 		return n
-	n.price = buyer.opening_price
+	# The shop may have repriced the item while the buyer walked in.
+	n.price = mini(buyer.opening_price, item_asking_price)
 	n.patience = buyer.patience
 	n.start_patience = buyer.patience
 	n.concession = buyer.concession
 	return n
 
 
-## A buyer who found nothing on the shelf within their budget: they browse
-## and leave. The negotiation is closed from the start.
-static func for_browser(buyer: CustomerProfile) -> Negotiation:
-	var n: Negotiation = Negotiation.new()
-	n.profile = buyer
-	n.trade_id = buyer.trade_id
-	n.intent = CustomerProfile.INTENT_BUY
-	n.state = State.WALKED
-	n.last_reaction = Reaction.BROWSE
-	return n
+## M2_CONTRACT proposal C (owner approval pending): the price is the
+## obstacle when the budget covers what the item is worth to the buyer;
+## otherwise their budget is.
+static func _no_offer_reason(buyer: CustomerProfile) -> String:
+	if buyer.budget >= buyer.willing:
+		return NO_OFFER_TOO_EXPENSIVE
+	return NO_OFFER_BROWSE
 
 
 func is_open() -> bool:

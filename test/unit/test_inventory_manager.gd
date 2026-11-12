@@ -133,6 +133,15 @@ func test_set_asking_price_to_zero_or_negative_is_refused() -> void:
 	assert_signal_not_emitted(InventoryManager, "inventory_changed")
 
 
+func test_setting_the_same_asking_price_succeeds_without_a_signal() -> void:
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "cam")
+	camera.asking_price = 2000
+	InventoryManager.add(camera)
+	watch_signals(InventoryManager)
+	assert_true(InventoryManager.set_asking_price("cam", 2000))
+	assert_signal_not_emitted(InventoryManager, "inventory_changed")
+
+
 func test_set_asking_price_of_an_unknown_uid_is_refused() -> void:
 	watch_signals(InventoryManager)
 	assert_false(InventoryManager.set_asking_price("missing", 1000))

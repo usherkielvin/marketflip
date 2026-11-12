@@ -277,6 +277,7 @@ func test_garage_sale_plays_one_purchase_end_to_end() -> void:
 
 func test_garage_sale_resumes_a_saved_purchase() -> void:
 	GameManager.new_game(31)
+	GameManager.open_day()
 	TradingManager.open_trade(CustomerManager.next_customer())
 	TradingManager.accept()
 	TestFixtures.reset_managers(1, 999)

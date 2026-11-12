@@ -3,9 +3,6 @@
     "cash": 5000,
     "chapter": 2
   },
-  "session": {
-    "customers_per_launch": 1
-  },
   "customer": {
     "archetype": "desperate_seller",
     "item": "film_camera",

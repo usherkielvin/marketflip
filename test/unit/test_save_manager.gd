@@ -1,6 +1,7 @@
 extends GutTest
 ## SaveManager: atomic write, backup, version, load (roadmap task 1.4).
-## SAV-1 to SAV-4. Files go to the scratch folder set by test/support/pre_run.gd.
+## SAV-1 to SAV-4 and SAV-7. Files go to the scratch folder set by
+## test/support/pre_run.gd.
 
 const START_CASH: int = 5000
 
@@ -61,7 +62,8 @@ func test_save_file_has_the_documented_header() -> void:
 	var root: Dictionary = _read_save()
 	assert_eq(int(root["version"]), SaveManager.VERSION)
 	assert_eq(int(root["run_seed"]), 77)
-	for key: String in ["day", "chapter", "customers_served_today", "last_settled_trade_id"]:
+	assert_eq(int(root["version"]), 2)
+	for key: String in ["day", "chapter", "customers_served_today", "day_open", "last_settled_trade_id"]:
 		assert_true(root.has(key), "missing header key %s" % key)
 	for block: String in ["customers", "trading", "inventory", "economy", "finance", "story"]:
 		assert_typeof(root.get(block), TYPE_DICTIONARY, "missing block %s" % block)
@@ -165,7 +167,7 @@ func test_save_with_missing_or_wrong_typed_parts_is_refused() -> void:
 	SaveManager.save_game()
 	var good: Dictionary = _read_save()
 	var broken: Array[Dictionary] = []
-	for key: String in ["version", "run_seed", "day", "finance", "inventory", "trading"]:
+	for key: String in ["version", "run_seed", "day", "day_open", "finance", "inventory", "trading"]:
 		var copy: Dictionary = good.duplicate(true)
 		copy.erase(key)
 		broken.append(copy)
@@ -191,3 +193,53 @@ func test_delete_save_removes_every_file() -> void:
 	assert_false(SaveManager.has_save())
 	assert_false(FileAccess.file_exists(_path(SaveManager.SAVE_FILE)))
 	assert_false(FileAccess.file_exists(_path(SaveManager.BACKUP_FILE)))
+
+
+## A version 1 save as Milestone 1 wrote it: no day_open, no day or cost on
+## ledger entries.
+func _version_1_save() -> Dictionary:
+	return {
+		"version": 1, "run_seed": 77, "day": 3, "chapter": 2,
+		"customers_served_today": 1, "last_settled_trade_id": "d3-c0",
+		"customers": {}, "trading": {"settled_trade_ids": ["d3-c0"]},
+		"inventory": {"items": []}, "economy": {"demand": {}},
+		"finance": {"cash": 3200, "ledger": [
+			{"type": "purchase", "amount": -1800},
+			{"type": "sale", "amount": 500},
+		]},
+		"story": {},
+	}
+
+
+# SAV-7
+func test_a_version_1_save_is_upgraded_on_load() -> void:
+	_write(SaveManager.SAVE_FILE, JSON.stringify(_version_1_save()))
+	assert_true(SaveManager.has_save())
+	assert_true(SaveManager.load_game())
+	assert_eq(GameManager.day, 3)
+	assert_false(GameManager.day_open, "the day is not open")
+	assert_eq(FinanceManager.cash(), 3200)
+	var ledger: Array[Dictionary] = FinanceManager.ledger()
+	assert_eq(ledger.size(), 2)
+	for entry: Dictionary in ledger:
+		assert_eq(entry["day"], 3, "every ledger entry carries the saved day")
+		assert_typeof(entry["day"], TYPE_INT)
+	assert_eq(ledger[1]["cost"], 0, "a sale gets cost 0")
+	assert_true(TradingManager.is_settled("d3-c0"))
+
+
+# SAV-7: once loaded, the next save is written as version 2
+func test_an_upgraded_save_is_written_back_as_version_2() -> void:
+	_write(SaveManager.SAVE_FILE, JSON.stringify(_version_1_save()))
+	SaveManager.load_game()
+	SaveManager.save_game()
+	var root: Dictionary = _read_save()
+	assert_eq(int(root["version"]), SaveManager.VERSION)
+	assert_eq(root["day_open"], false)
+
+
+func test_continue_from_a_version_1_save_lands_at_the_open_shop_prompt() -> void:
+	_write(SaveManager.SAVE_FILE, JSON.stringify(_version_1_save()))
+	assert_true(GameManager.continue_game())
+	assert_eq(GameManager.state, GameState.Id.DAY_IDLE)
+	assert_eq(GameManager.day, 3)

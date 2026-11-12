@@ -1,8 +1,8 @@
 extends Node
 ## FinanceManager autoload: cash and the ledger (docs/GAME_DESIGN.md section 9).
 ## Cash is whole pesos and never goes below zero. Every ledger entry records
-## the day it happened, and a sale also records its profit (FIN-9), so a day's
-## totals can be read back for the daily summary. Debt, the living expense and
+## the day it happened, and a sale also records what the item cost the shop,
+## so a day's totals and profit (FIN-9) can be read back for the summary. Debt, the living expense and
 ## bills arrive in Milestones 4 and 5.
 
 signal cash_changed(cash: int)
@@ -22,20 +22,21 @@ const KEY_LEDGER: String = "ledger"
 const KEY_TYPE: String = "type"
 const KEY_AMOUNT: String = "amount"
 const KEY_DAY: String = "day"
-const KEY_PROFIT: String = "profit"
+const KEY_COST: String = "cost"
 
-## Keys of day_totals(). Every value is a positive or zero amount of pesos,
-## except profit, which is negative when items were sold below cost.
+## Keys of day_totals(), the money keys of the day summary (M2_CONTRACT
+## section 9). Every value is a positive or zero amount of pesos, except
+## profit, which is negative when items were sold below cost.
 const TOTAL_REVENUE: String = "revenue"
 const TOTAL_PURCHASES: String = "purchases"
-const TOTAL_INSPECTIONS: String = "inspection_costs"
+const TOTAL_INSPECTIONS: String = "inspection_fees"
 const TOTAL_PROFIT: String = "profit"
 
 var _cash: int = 0
 ## The day new ledger entries are booked on. GameManager keeps it current.
 var _day: int = 0
 ## One entry per cash movement: {"type": String, "amount": int, "day": int},
-## plus "profit": int on a sale. The amount is negative for money going out.
+## plus "cost": int on a sale. The amount is negative for money going out.
 var _ledger: Array[Dictionary] = []
 
 
@@ -80,24 +81,17 @@ func spend(amount: int, type: String) -> bool:
 	return true
 
 
-## Puts money in. Refused when the amount is not positive or the type is unknown.
-func earn(amount: int, type: String) -> bool:
-	if not TYPES.has(type) or amount <= 0:
+## Puts money in. Refused when the amount is not positive, the cost is
+## negative or the type is unknown. A sale records `cost`, what the item cost
+## the shop (0 for a belonging); its profit is the amount minus that cost.
+func earn(amount: int, type: String, cost: int = 0) -> bool:
+	if not TYPES.has(type) or amount <= 0 or cost < 0:
 		return false
 	_cash += amount
-	_ledger.append({KEY_TYPE: type, KEY_AMOUNT: amount, KEY_DAY: _day})
-	cash_changed.emit(_cash)
-	return true
-
-
-## Books a sale and its profit: the price minus what the item cost the shop.
-## Belongings cost 0, so their whole price is profit. Refused when the price
-## is not positive or the cost is negative.
-func record_sale(price: int, cost_paid: int) -> bool:
-	if price <= 0 or cost_paid < 0:
-		return false
-	_cash += price
-	_ledger.append({KEY_TYPE: TYPE_SALE, KEY_AMOUNT: price, KEY_DAY: _day, KEY_PROFIT: price - cost_paid})
+	var entry: Dictionary = {KEY_TYPE: type, KEY_AMOUNT: amount, KEY_DAY: _day}
+	if type == TYPE_SALE:
+		entry[KEY_COST] = cost
+	_ledger.append(entry)
 	cash_changed.emit(_cash)
 	return true
 
@@ -112,7 +106,7 @@ func day_totals(day: int) -> Dictionary:
 		match String(entry[KEY_TYPE]):
 			TYPE_SALE:
 				totals[TOTAL_REVENUE] += amount
-				totals[TOTAL_PROFIT] += int(entry.get(KEY_PROFIT, amount))
+				totals[TOTAL_PROFIT] += amount - int(entry.get(KEY_COST, 0))
 			TYPE_PURCHASE:
 				totals[TOTAL_PURCHASES] -= amount
 			TYPE_INSPECTION:
@@ -136,11 +130,11 @@ func from_dict(data: Dictionary) -> void:
 			var entry: Dictionary = row
 			if not TYPES.has(entry.get(KEY_TYPE)) or not _is_number(entry.get(KEY_AMOUNT)):
 				continue
-			# Saves from Milestone 1 have no day on their entries; they count as day 0.
+			# SaveManager upgrades version 1 saves; a day still missing counts as day 0.
 			var day: int = int(entry[KEY_DAY]) if _is_number(entry.get(KEY_DAY)) else 0
 			var restored: Dictionary = {KEY_TYPE: entry[KEY_TYPE], KEY_AMOUNT: int(entry[KEY_AMOUNT]), KEY_DAY: day}
-			if _is_number(entry.get(KEY_PROFIT)):
-				restored[KEY_PROFIT] = int(entry[KEY_PROFIT])
+			if entry[KEY_TYPE] == TYPE_SALE:
+				restored[KEY_COST] = int(entry[KEY_COST]) if _is_number(entry.get(KEY_COST)) else 0
 			_ledger.append(restored)
 	cash_changed.emit(_cash)
 

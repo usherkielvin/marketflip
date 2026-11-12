@@ -41,22 +41,18 @@ func is_settled(trade_id: String) -> bool:
 
 ## Starts a negotiation with a customer (buying or selling). Ignored while another
 ## trade is open; refused when this trade was already settled.
-## A buyer who makes no offer (nothing affordable on the shelf, or the asking
-## price far too high) opens nothing: trade_closed is emitted at once with the
-## outcome WALKED and the reason in Negotiation.last_reaction.
+## A buyer whose item is out of reach when the trade opens makes no offer and
+## opens nothing: trade_closed is emitted once with the outcome WALKED and the
+## reason in Negotiation.no_offer, and current() stays null.
 func open_trade(profile: CustomerProfile) -> void:
-	if _current != null or profile == null:
-		return
-	if profile.item == null and profile.intent != CustomerProfile.INTENT_BUY:
+	if _current != null or profile == null or profile.item == null:
 		return
 	if is_settled(profile.trade_id):
 		action_refused.emit(REFUSED_ALREADY_SETTLED)
 		return
 	var balance_rules: Dictionary = DataLoader.shared().balance["negotiation"]
 	if profile.intent == CustomerProfile.INTENT_BUY:
-		if profile.item == null:
-			_current = Negotiation.for_browser(profile)
-		elif not InventoryManager.has_item(profile.item.uid):
+		if not InventoryManager.has_item(profile.item.uid):
 			action_refused.emit(REFUSED_ITEM_NOT_ON_SHELF)
 			return
 		else:
@@ -161,6 +157,13 @@ func pass_trade() -> void:
 		_close()
 
 
+## Drops the open negotiation without settling or closing it, and emits
+## nothing, so the customer is not counted as served and comes back on
+## continue. Used when the player quits to the menu mid-trade.
+func abandon_trade() -> void:
+	_current = null
+
+
 func to_dict() -> Dictionary:
 	var ids: Array[String] = []
 	ids.assign(_settled.keys())
@@ -204,7 +207,7 @@ func _settle() -> void:
 	var item: ItemInstance = negotiation.profile.item
 	_settled[negotiation.trade_id] = true
 	if negotiation.intent == CustomerProfile.INTENT_BUY:
-		if not FinanceManager.record_sale(negotiation.deal_price, item.cost_paid):
+		if not FinanceManager.earn(negotiation.deal_price, FinanceManager.TYPE_SALE, item.cost_paid):
 			push_error("TradingManager: settlement of %s could not record the sale" % negotiation.trade_id)
 			_close()
 			return

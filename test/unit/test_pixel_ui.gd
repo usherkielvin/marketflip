@@ -23,6 +23,7 @@ func test_menu_does_not_start_or_overwrite_a_session() -> void:
 
 func test_continue_restores_cash_and_inventory() -> void:
 	GameManager.new_game(31)
+	GameManager.open_day()
 	TradingManager.open_trade(CustomerManager.next_customer())
 	TradingManager.accept()
 	TestFixtures.reset_managers(1, 1)
@@ -48,6 +49,7 @@ func test_inventory_is_blocked_during_an_open_trade() -> void:
 
 func test_new_game_replaces_old_save_only_after_confirmation() -> void:
 	GameManager.new_game(31)
+	GameManager.open_day()
 	TradingManager.open_trade(CustomerManager.next_customer())
 	TradingManager.accept()
 	var scene: Node = add_child_autofree(GARAGE.instantiate())

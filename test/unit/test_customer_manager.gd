@@ -1,7 +1,8 @@
 extends GutTest
 ## CustomerManager: the day queue and generated customers (roadmap task 2.2),
-## docs/GAME_DESIGN.md sections 5 and 6. CUS-1 to CUS-3, plus the scripted
-## camera seller of v0.1 (task 1.8), who stays the first customer of day 1.
+## docs/GAME_DESIGN.md sections 5 and 6 and docs/M2_CONTRACT.md section 6.
+## CUS-1 to CUS-3, plus the scripted camera seller of v0.1 (task 1.8), who
+## stays the first customer of day 1 (contract proposal A).
 
 const SEED: int = 4242
 const CHAPTER_ONE: int = 1
@@ -27,7 +28,8 @@ func _type(id: String) -> Dictionary:
 ## The customer at this place in the queue, with whatever shelf and cash the
 ## test has set up.
 func _customer_at(run_seed: int, day: int, index: int, chapter: int = CHAPTER_TWO, level: int = LEVEL_ONE) -> CustomerProfile:
-	CustomerManager.begin_day(run_seed, day, index, index + 1, chapter, level)
+	CustomerManager.reset(run_seed)
+	CustomerManager.begin_day(day, index, index + 1, chapter, level)
 	return CustomerManager.next_customer()
 
 
@@ -109,12 +111,6 @@ func test_same_seed_day_and_index_give_the_same_scripted_customer() -> void:
 	assert_eq(a.line("greet"), b.line("greet"))
 
 
-func test_a_scripted_seller_never_comes_to_a_full_shelf() -> void:
-	_fill_shelf()
-	var profile: CustomerProfile = _customer_at(SEED, 1, 0)
-	assert_eq(profile.intent, CustomerProfile.INTENT_BUY)
-
-
 # --- the queue ---
 
 func test_a_different_index_is_a_different_trade() -> void:
@@ -127,7 +123,7 @@ func test_a_different_index_is_a_different_trade() -> void:
 
 
 func test_queue_runs_out_after_the_days_customers() -> void:
-	CustomerManager.begin_day(SEED, 1, 0, 2, CHAPTER_TWO, LEVEL_ONE)
+	CustomerManager.begin_day(1, 0, 2, CHAPTER_TWO, LEVEL_ONE)
 	assert_true(CustomerManager.has_next())
 	assert_eq(CustomerManager.customers_left(), 2)
 	watch_signals(CustomerManager)
@@ -142,14 +138,14 @@ func test_queue_runs_out_after_the_days_customers() -> void:
 
 
 func test_queue_skips_the_customers_already_served() -> void:
-	CustomerManager.begin_day(SEED, GENERATED_DAY, 3, 4, CHAPTER_TWO, LEVEL_ONE)
+	CustomerManager.begin_day(GENERATED_DAY, 3, 4, CHAPTER_TWO, LEVEL_ONE)
 	assert_eq(CustomerManager.customers_left(), 1)
 	assert_eq(CustomerManager.next_customer().trade_id, "d2-c3")
 	assert_false(CustomerManager.has_next())
 
 
 func test_end_day_empties_the_queue() -> void:
-	CustomerManager.begin_day(SEED, GENERATED_DAY, 0, 4, CHAPTER_TWO, LEVEL_ONE)
+	CustomerManager.begin_day(GENERATED_DAY, 0, 4, CHAPTER_TWO, LEVEL_ONE)
 	CustomerManager.end_day()
 	assert_false(CustomerManager.has_next())
 	assert_eq(CustomerManager.customers_left(), 0)
@@ -222,10 +218,23 @@ func test_chapter_one_brings_buyers_only() -> void:
 
 
 func test_chapter_one_with_an_empty_shelf_brings_nobody() -> void:
-	CustomerManager.begin_day(SEED, GENERATED_DAY, 0, 4, CHAPTER_ONE, LEVEL_ONE)
+	CustomerManager.begin_day(GENERATED_DAY, 0, 4, CHAPTER_ONE, LEVEL_ONE)
 	assert_false(CustomerManager.has_next())
 	assert_eq(CustomerManager.customers_left(), 0)
+	watch_signals(CustomerManager)
 	assert_null(CustomerManager.next_customer())
+	assert_signal_emit_count(CustomerManager, "queue_empty", 1)
+
+
+func test_has_next_is_true_exactly_when_a_customer_comes() -> void:
+	var shelves: Array[Callable] = [func() -> void: pass, _half_fill_shelf, _fill_shelf]
+	for chapter: int in [CHAPTER_ONE, CHAPTER_TWO]:
+		for fill: Callable in shelves:
+			InventoryManager.reset(SEED)
+			fill.call()
+			CustomerManager.begin_day(GENERATED_DAY, 0, 1, chapter, LEVEL_ONE)
+			var expected: bool = CustomerManager.has_next()
+			assert_eq(CustomerManager.next_customer() != null, expected, "chapter %d, shelf %d" % [chapter, InventoryManager.items().size()])
 
 
 func test_from_chapter_two_sellers_and_buyers_are_about_equally_likely() -> void:
@@ -286,26 +295,34 @@ func test_generated_seller_follows_the_opening_rules() -> void:
 		assert_eq(profile.sprite, String(type["sprite"]))
 
 
-# --- buyers ---
+# --- buyers (contract proposal C) ---
 
-func test_buyer_picks_an_affordable_shelf_item() -> void:
-	var cheap: ItemInstance = _stock("desk_fan", 600, "cheap")
+func test_buyer_picks_an_item_within_reach() -> void:
+	var cheap: ItemInstance = _stock("desk_fan", 1, "cheap")
 	_stock("pocket_watch", 1000000, "dear")
 	for run_seed: int in ROLLS:
 		var profile: CustomerProfile = _customer_at(run_seed, GENERATED_DAY, 0, CHAPTER_ONE)
 		assert_eq(profile.intent, CustomerProfile.INTENT_BUY)
-		if profile.budget >= cheap.asking_price:
-			assert_eq(profile.item, cheap, "the buyer wants the item on the shelf")
-		else:
-			assert_null(profile.item, "nothing fits the budget, so the buyer browses")
+		assert_eq(profile.item, cheap, "only the cheap item is within reach")
 
 
-func test_buyer_with_nothing_affordable_browses() -> void:
-	_stock("pocket_watch", 1000000, "dear")
-	var profile: CustomerProfile = _customer_at(SEED, GENERATED_DAY, 0, CHAPTER_ONE)
-	assert_eq(profile.intent, CustomerProfile.INTENT_BUY)
-	assert_null(profile.item)
-	assert_ne(profile.line("browse"), "")
+func test_with_nothing_within_reach_the_buyer_points_at_an_item_and_makes_no_offer() -> void:
+	_stock("pocket_watch", 1000000, "dear-1")
+	_stock("film_camera", 1000000, "dear-2")
+	var reasons: Dictionary = {}
+	for run_seed: int in ROLLS:
+		TradingManager.reset(run_seed)
+		var profile: CustomerProfile = _customer_at(run_seed, GENERATED_DAY, 0, CHAPTER_ONE)
+		assert_not_null(profile.item, "the buyer points at a shelf item")
+		assert_true(InventoryManager.has_item(profile.item.uid))
+		watch_signals(TradingManager)
+		TradingManager.open_trade(profile)
+		assert_null(TradingManager.current())
+		var closed: Negotiation = get_signal_parameters(TradingManager, "trade_closed")[0]
+		var expected: String = Negotiation.NO_OFFER_TOO_EXPENSIVE if profile.budget >= profile.willing else Negotiation.NO_OFFER_BROWSE
+		assert_eq(closed.no_offer, expected)
+		reasons[closed.no_offer] = true
+	assert_eq(reasons.size(), 2, "both reasons show up")
 
 
 func test_generated_buyer_follows_the_opening_rules() -> void:
@@ -316,20 +333,12 @@ func test_generated_buyer_follows_the_opening_rules() -> void:
 		var profile: CustomerProfile = _customer_at(run_seed, GENERATED_DAY, 0)
 		assert_eq(profile.archetype_id, "bargain_hunter")
 		assert_between(profile.budget, int(buy["budget"][0]), int(buy["budget"][1]))
-		if profile.item == null:
-			assert_lt(profile.budget, 1500)
-			continue
 		assert_true(InventoryManager.has_item(profile.item.uid))
-		assert_lte(profile.item.asking_price, profile.budget)
 		var true_value: int = EconomyManager.true_value(profile.item)
-		var willing_low: int = Money.nice(float(true_value) * float(buy["want_factor"][0]))
-		var willing_high: int = Money.nice(float(true_value) * float(buy["want_factor"][1]))
-		assert_lte(profile.limit, profile.budget)
-		assert_true(profile.limit == profile.budget or (profile.limit >= willing_low and profile.limit <= willing_high),
-				"limit is min(willing, budget)")
+		assert_between(profile.willing, Money.nice(float(true_value) * float(buy["want_factor"][0])), Money.nice(float(true_value) * float(buy["want_factor"][1])))
+		assert_eq(profile.limit, mini(profile.willing, profile.budget))
 		var base: float = float(mini(profile.item.asking_price, profile.limit))
-		assert_between(profile.opening_price, Money.nice(base * float(buy["opening_factor"][0])), Money.nice(base * float(buy["opening_factor"][1])))
-		assert_gt(profile.opening_price, 0)
+		assert_between(profile.opening_price, maxi(1, Money.nice(base * float(buy["opening_factor"][0]))), maxi(1, Money.nice(base * float(buy["opening_factor"][1]))))
 		assert_between(profile.patience, int(type["patience"][0]), int(type["patience"][1]))
 		assert_between(profile.concession, float(type["concession"][0]), float(type["concession"][1]))
 
@@ -342,8 +351,7 @@ func test_buyer_judges_a_hidden_defect_by_true_value() -> void:
 	var highest: int = Money.nice(float(true_value) * float(type["buy"]["want_factor"][1]))
 	for run_seed: int in 50:
 		var profile: CustomerProfile = _customer_at(run_seed, GENERATED_DAY, 0, CHAPTER_ONE)
-		if profile.item != null:
-			assert_lte(profile.limit, highest)
+		assert_lte(profile.willing, highest)
 
 
 func test_buyer_budget_grows_with_the_shop_level() -> void:
@@ -361,22 +369,9 @@ func test_buyer_budget_grows_with_the_shop_level() -> void:
 	assert_gt(above_base, 0)
 
 
-# --- resuming: SAV-5 at the manager level ---
+# --- nothing is saved ---
 
-func test_the_customer_out_comes_back_the_same_after_a_reload_even_if_cash_changed() -> void:
-	FinanceManager.start_with(400)
-	var before: CustomerProfile = _customer_at(SEED, GENERATED_DAY, 1)
-	# An inspection fee paid during the trade, then the app is closed.
-	FinanceManager.spend(20, FinanceManager.TYPE_INSPECTION)
-	var saved: Dictionary = JSON.parse_string(JSON.stringify(CustomerManager.to_dict()))
-	TestFixtures.reset_managers(380, 999)
-	CustomerManager.from_dict(saved)
-	var after: CustomerProfile = _customer_at(SEED, GENERATED_DAY, 1)
-	_assert_same_customer(before, after)
-
-
-func test_a_new_run_forgets_the_customer_out() -> void:
-	FinanceManager.start_with(400)
+func test_customer_manager_saves_nothing() -> void:
+	_half_fill_shelf()
 	_customer_at(SEED, GENERATED_DAY, 1)
-	CustomerManager.reset(SEED)
 	assert_eq(CustomerManager.to_dict(), {})

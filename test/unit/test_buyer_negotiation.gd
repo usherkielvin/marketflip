@@ -50,7 +50,30 @@ func test_asking_price_far_above_limit_leaves_without_an_offer() -> void:
 	assert_eq(n.state, Negotiation.State.WALKED)
 	assert_false(n.is_open())
 	assert_eq(n.price, 0)
-	assert_eq(n.last_reaction, Negotiation.Reaction.TOO_EXPENSIVE)
+	assert_eq(n.no_offer, Negotiation.NO_OFFER_TOO_EXPENSIVE, "the budget covers the item, so the price is the obstacle")
+
+
+# Proposal C: when the budget is below what the item is worth to the buyer,
+# the budget is the obstacle and the buyer browses.
+func test_out_of_reach_with_a_small_budget_is_browsing() -> void:
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "item-cam")
+	var b: CustomerProfile = TestFixtures.buyer("trade-b1", camera, 200, 300, 3, 0.5, 300)
+	b.willing = 1900
+	var n: Negotiation = Negotiation.for_buyer(b, _rules(), 1600)
+	assert_eq(n.state, Negotiation.State.WALKED)
+	assert_eq(n.no_offer, Negotiation.NO_OFFER_BROWSE)
+
+
+func test_an_offering_buyer_has_no_no_offer_reason() -> void:
+	assert_eq(_open_buyer().no_offer, Negotiation.NO_OFFER_NONE)
+
+
+# The item may be repriced while the buyer walks in: the offer never starts
+# above the asking price.
+func test_opening_offer_is_capped_by_the_asking_price_at_open() -> void:
+	var n: Negotiation = _open_buyer(1400, 1500, 1200)
+	assert_true(n.is_open())
+	assert_eq(n.price, 1200)
 
 
 # NEG-9: the threshold is negotiation.overpriced_factor from balance.json
@@ -130,7 +153,8 @@ func test_successful_sale_through_trading_manager() -> void:
 	assert_eq(FinanceManager.cash(), initial_cash + 1400)
 	var entry: Dictionary = FinanceManager.ledger().back()
 	assert_eq(entry["type"], FinanceManager.TYPE_SALE)
-	assert_eq(entry["profit"], 1400 - 1200, "TRD-5: profit recorded")
+	assert_eq(entry["cost"], 1200, "TRD-5: the cost is recorded with the sale")
+	assert_eq(int(entry["amount"]) - int(entry["cost"]), 200, "TRD-5: profit")
 
 
 # TRD-5 with a belonging: cost 0, so the whole price is profit
@@ -140,10 +164,11 @@ func test_selling_a_belonging_records_the_whole_price_as_profit() -> void:
 	InventoryManager.add(fan)
 	TradingManager.open_trade(TestFixtures.buyer("trade-b2", fan, 450, 550))
 	TradingManager.accept()
-	assert_eq(FinanceManager.ledger().back()["profit"], 450)
+	assert_eq(FinanceManager.ledger().back()["cost"], 0)
 
 
-# NEG-9 through the manager: no offer, so no dialog; the trade closes at once
+# TRD-13 and NEG-9 through the manager: no offer, so no dialog; the trade
+# closes at once and nothing is left open
 func test_too_expensive_buyer_closes_without_opening_a_trade() -> void:
 	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "item-cam")
 	camera.asking_price = 5000
@@ -155,24 +180,28 @@ func test_too_expensive_buyer_closes_without_opening_a_trade() -> void:
 	assert_signal_emit_count(TradingManager, "trade_closed", 1)
 	var closed: Negotiation = get_signal_parameters(TradingManager, "trade_closed", 0)[0]
 	assert_eq(closed.state, Negotiation.State.WALKED)
-	assert_eq(closed.last_reaction, Negotiation.Reaction.TOO_EXPENSIVE)
+	assert_eq(closed.no_offer, Negotiation.NO_OFFER_TOO_EXPENSIVE)
 	assert_eq(FinanceManager.cash(), 5000)
 	assert_true(InventoryManager.has_item("item-cam"))
+	assert_eq(InventoryManager.items().size(), 1)
 	assert_false(TradingManager.is_settled("trade-b3"))
+	# Nothing is stuck: the next trade can open.
+	TradingManager.open_trade(TestFixtures.seller("trade-s1", TestFixtures.item("old_radio", "fair", "radio"), 500, 300))
+	assert_not_null(TradingManager.current())
 
 
-# A buyer with nothing affordable on the shelf browses and leaves.
-func test_browsing_buyer_closes_without_opening_a_trade() -> void:
-	var browser: CustomerProfile = TestFixtures.buyer("trade-b4", null, 0, 0)
+func test_abandon_trade_drops_the_trade_without_any_signal() -> void:
+	var camera: ItemInstance = TestFixtures.item("film_camera", "good", "item-cam")
+	camera.asking_price = 2000
+	InventoryManager.add(camera)
+	TradingManager.open_trade(TestFixtures.buyer("trade-b6", camera, 1400, 1800))
 	watch_signals(TradingManager)
-	TradingManager.open_trade(browser)
+	TradingManager.abandon_trade()
 	assert_null(TradingManager.current())
-	assert_signal_not_emitted(TradingManager, "trade_opened")
-	assert_signal_emit_count(TradingManager, "trade_closed", 1)
-	var closed: Negotiation = get_signal_parameters(TradingManager, "trade_closed", 0)[0]
-	assert_eq(closed.state, Negotiation.State.WALKED)
-	assert_eq(closed.last_reaction, Negotiation.Reaction.BROWSE)
+	assert_signal_not_emitted(TradingManager, "trade_closed")
+	assert_false(TradingManager.is_settled("trade-b6"))
 	assert_eq(FinanceManager.cash(), 5000)
+	assert_true(InventoryManager.has_item("item-cam"))
 
 
 # NEG-10: over 1,000 generated buyers, haggled at random, the offer never
@@ -188,7 +217,7 @@ func test_offer_never_exceeds_the_limit_or_the_budget() -> void:
 			var stock: ItemInstance = TestFixtures.item("film_camera", "good", "stock-%d" % i)
 			stock.asking_price = 1500 + 100 * i
 			InventoryManager.add(stock)
-		CustomerManager.begin_day(run_seed, 2, 0, 1, 2, 1)
+		CustomerManager.begin_day(2, 0, 1, 2, 1)
 		var buyer: CustomerProfile = CustomerManager.next_customer()
 		assert_eq(buyer.intent, CustomerProfile.INTENT_BUY)
 		assert_lte(buyer.limit, buyer.budget)

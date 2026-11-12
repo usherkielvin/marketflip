@@ -60,11 +60,15 @@ func remove(uid: String) -> bool:
 
 
 ## Changes what the shop asks for a shelf item. Refused, with nothing changed,
-## when the price is not positive or no shelf item has this uid (INV-3).
+## when the price is below 1 or no shelf item has this uid (INV-3). Setting
+## the price it already has succeeds and signals nothing. Not saved by itself:
+## the next autosave keeps it.
 func set_asking_price(uid: String, price: int) -> bool:
 	var item: ItemInstance = get_item(uid)
-	if item == null or price <= 0:
+	if item == null or price < 1:
 		return false
+	if item.asking_price == price:
+		return true
 	item.asking_price = price
 	inventory_changed.emit()
 	return true

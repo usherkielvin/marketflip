@@ -107,12 +107,12 @@ All eight are autoloads. Each has `reset(run_seed: int) -> void`, `to_dict() -> 
 
 | Manager | Owns | Key methods | Signals |
 |---|---|---|---|
-| `GameManager` | State machine, day, chapter, REP, shop level | `new_game()`, `continue_game()`, `open_day()`, `close_day()`, `next_day()`, `quit_to_menu()`, `change_state(state)` | `state_changed(state)`, `day_started(day)`, `day_ended(day, summary)`, `reputation_changed(rep, level)` |
-| `CustomerManager` | Today's queue, archetype data | `begin_day(...)`, `end_day()`, `has_next()`, `next_customer() -> CustomerProfile`, `customers_left() -> int` | `customer_ready(profile)`, `queue_empty()` |
+| `GameManager` | State machine, day, chapter, REP, shop level | `new_game()`, `continue_game()`, `open_day()`, `close_day()`, `next_day()` | `state_changed(state)`, `day_started(day)`, `day_ended(day, summary)`, `reputation_changed(rep, level)` |
+| `CustomerManager` | Today's queue, archetype data | `has_next()`, `next_customer() -> CustomerProfile`, `customers_left() -> int` | `customer_ready(profile)`, `queue_empty()` |
 | `TradingManager` | The one open negotiation | `open_trade(profile)`, `inspect()`, `accept()`, `counter(price)`, `pass_trade()` | `trade_opened(n)`, `trade_updated(n, reaction)`, `trade_closed(n, outcome)`, `inspection_done(found_defect)`, `action_refused(reason)` |
 | `InventoryManager` | Shelf items, capacity | `add(item) -> bool`, `remove(uid)`, `set_asking_price(uid, price)`, `items()`, `is_full()` | `inventory_changed()` |
 | `EconomyManager` | Demand per category, events, history | `demand(category)`, `trend(category)`, `apparent_value(item)`, `true_value(item)`, `advance_day()` | `market_updated()`, `event_announced(event)`, `event_started(event)`, `event_ended(event)` |
-| `FinanceManager` | Cash, debt, bills, ledger | `can_afford(amount)`, `spend(amount, type) -> bool`, `earn(amount, type)`, `record_sale(price, cost_paid) -> bool`, `day_totals(day)`, `pay_bill(id) -> bool`, `end_of_day()` | `cash_changed(cash)`, `bill_paid(bill)`, `bill_overdue(bill)` |
+| `FinanceManager` | Cash, debt, bills, ledger | `can_afford(amount)`, `spend(amount, type) -> bool`, `earn(amount, type)`, `pay_bill(id) -> bool`, `end_of_day()` | `cash_changed(cash)`, `bill_paid(bill)`, `bill_overdue(bill)` |
 | `StoryManager` | Chapter script, flags, goals | `start_chapter(n)`, `scripted_customer(day, index)`, `current_goal()` | `story_requested(scene_id)`, `goal_updated(goal)`, `chapter_completed(chapter)` |
 | `SaveManager` | Reading and writing files | `has_save()`, `save_game()`, `load_game() -> bool`, `save_checkpoint(chapter)`, `load_checkpoint(chapter)`, `delete_save()` | `saved()`, `load_failed(reason)` |
 
@@ -128,7 +128,7 @@ Allowed calls between managers (a manager may only call those to its right):
 | `ItemDef` | One row of `items.json` |
 | `ItemInstance` | `uid`, `def`, `condition`, `defect_id`, `defect_known`, `inspected`, `cost_paid`, `asking_price`, `day_acquired` |
 | `CustomerProfile` | Archetype ID, intent, item, opening price, hidden limit, patience, concession, budget, sprite, lines, `trade_id` |
-| `Negotiation` | The rules in GAME_DESIGN section 6. Holds `price`, `patience`, `state` (`OPEN`, `DEAL`, `WALKED`, `PASSED`). Methods `accept()`, `counter(p) -> Reaction`, `pass_trade()`, `apply_inspection(true_value)`. Does nothing once the state is not `OPEN`. A buyer who makes no offer starts as `WALKED` with `last_reaction` `TOO_EXPENSIVE` or `BROWSE`; `TradingManager` then emits `trade_closed` without `trade_opened` |
+| `Negotiation` | The rules in GAME_DESIGN section 6. Holds `price`, `patience`, `state` (`OPEN`, `DEAL`, `WALKED`, `PASSED`). Methods `accept()`, `counter(p) -> Reaction`, `pass_trade()`, `apply_inspection(true_value)`. Does nothing once the state is not `OPEN` |
 | `MarketEvent` | One row of `market_events.json` |
 | `DataLoader` | Reads and validates every JSON file. A missing key, wrong type or out-of-range value is a load error with the file and field named |
 | `RngStreams` | `for_customer(run_seed, day, index)` and `for_market(run_seed, day)` return seeded generators |
@@ -270,7 +270,7 @@ Treatment bill amounts and due days are not in `balance.json`. They live in `sto
   "customer": { "archetype": "desperate_seller", "item": "film_camera", "condition": "good", "ask": 1800 } }
 ```
 
-The v0.1 build reads its start from this file through `StoryManager`. The scripted customer's item, condition and ask are fixed here; the hidden limit, patience, concession and defect are rolled from the archetype's ranges with the seeded customer stream. From Milestone 2 the scripted customer is the first customer of day 1 only and everyone after is generated; `session.customers_per_launch` is no longer read, since the day queue holds `customers_base + customers_per_level x shop level` customers. The file is replaced by `story.json` in Milestone 5.
+The v0.1 build reads its start from this file through `StoryManager`. The scripted customer's item, condition and ask are fixed here; the hidden limit, patience, concession and defect are rolled from the archetype's ranges with the seeded customer stream. The file is replaced by `story.json` in Milestone 5.
 
 JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every money, day and count value to `int` explicitly.
 
@@ -278,12 +278,11 @@ JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every
 
 - `user://save.json`, one slot (P10). Settings are separate in `user://settings.json`.
 - Contents: `version`, `run_seed`, `day`, `chapter`, `customers_served_today`, `last_settled_trade_id`, then one block per manager from `to_dict()`.
-- The customers block holds only the customer last sent out and the player's cash when they arrived (`arrival`), so the seller affordability rule gives the same customer after a reload even if an inspection fee was paid during the trade. Ledger entries carry the `day` they were booked on, and sales carry their `profit`; entries from older saves without a day count as day 0.
 - Writing: write `save.tmp`, then replace `save.json`, keeping the previous file as `save.bak`. A crash mid-write cannot destroy the save.
 - Loading: if `save.json` fails to parse or validate, try `save.bak`. If both fail, report no save.
 - `version` starts at 1. A newer unknown version is refused. Older versions are upgraded by small migration functions as the format changes.
 - Checkpoints: a copy of the save at the start of each chapter, `user://checkpoint_ch1.json` and so on.
-- Triggers: after each closed trade (settled or not, so a served customer never returns), at day end, on app pause or close, on quitting to the menu.
+- Triggers: after each settled trade, at day end, on app pause, on quitting to the menu.
 
 ## 10. Coding standards
 

@@ -20,7 +20,6 @@ func after_all() -> void:
 func _valid() -> Dictionary:
 	return {
 		"start": {"cash": 5000, "chapter": 2},
-		"session": {"customers_per_launch": 1},
 		"customer": {"archetype": "desperate_seller", "item": "film_camera", "condition": "good", "ask": 1800},
 	}
 
@@ -61,7 +60,6 @@ func test_money_and_counts_are_int() -> void:
 	loader.load_all()
 	assert_typeof(loader.prototype["start"]["cash"], TYPE_INT)
 	assert_typeof(loader.prototype["start"]["chapter"], TYPE_INT)
-	assert_typeof(loader.prototype["session"]["customers_per_launch"], TYPE_INT)
 	assert_typeof(loader.prototype["customer"]["ask"], TYPE_INT)
 
 

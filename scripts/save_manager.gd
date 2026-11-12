@@ -9,7 +9,10 @@ extends Node
 signal saved()
 signal load_failed(reason: String)
 
-const VERSION: int = 1
+## Version 2 (Milestone 2) adds `day_open` and a day on every ledger entry.
+## Older versions are upgraded on load by _upgrade().
+const VERSION: int = 2
+const VERSION_1: int = 1
 const SAVE_FILE: String = "save.json"
 const BACKUP_FILE: String = "save.bak"
 const TEMP_FILE: String = "save.tmp"
@@ -17,6 +20,13 @@ const TEMP_FILE: String = "save.tmp"
 const KEY_VERSION: String = "version"
 const HEADER_INT_KEYS: Array[String] = ["run_seed", "day", "chapter", "customers_served_today"]
 const HEADER_STRING_KEYS: Array[String] = ["last_settled_trade_id"]
+const HEADER_BOOL_KEYS: Array[String] = ["day_open"]
+const KEY_DAY: String = "day"
+const KEY_DAY_OPEN: String = "day_open"
+const KEY_LEDGER: String = "ledger"
+const KEY_TYPE: String = "type"
+const KEY_COST: String = "cost"
+const TYPE_SALE: String = "sale"
 const BLOCK_CUSTOMERS: String = "customers"
 const BLOCK_TRADING: String = "trading"
 const BLOCK_INVENTORY: String = "inventory"
@@ -140,7 +150,7 @@ func _read_valid(path: String) -> Dictionary:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		_note_reason(REASON_UNREADABLE)
 		return {}
-	var root: Dictionary = json.data
+	var root: Dictionary = _upgrade(json.data)
 	var reason: String = _validate(root)
 	if not reason.is_empty():
 		_note_reason(reason)
@@ -160,10 +170,35 @@ func _validate(root: Dictionary) -> String:
 	for key: String in HEADER_STRING_KEYS:
 		if not root.get(key) is String:
 			return REASON_NOT_A_SAVE
+	for key: String in HEADER_BOOL_KEYS:
+		if not root.get(key) is bool:
+			return REASON_NOT_A_SAVE
 	for key: String in BLOCKS:
 		if not root.get(key) is Dictionary:
 			return REASON_NOT_A_SAVE
 	return ""
+
+
+## Brings an older save up to the current version. A version 1 save gets
+## day_open = false, the saved day on every ledger entry and cost 0 on every
+## sale. Anything that is not a version 1 save is returned as it is, for
+## _validate() to judge.
+func _upgrade(root: Dictionary) -> Dictionary:
+	if not _is_whole(root.get(KEY_VERSION)) or int(root[KEY_VERSION]) != VERSION_1:
+		return root
+	var upgraded: Dictionary = root.duplicate(true)
+	upgraded[KEY_VERSION] = VERSION
+	upgraded[KEY_DAY_OPEN] = false
+	var finance: Variant = upgraded.get(BLOCK_FINANCE)
+	if finance is Dictionary and (finance as Dictionary).get(KEY_LEDGER) is Array:
+		for row: Variant in (finance as Dictionary)[KEY_LEDGER]:
+			if not row is Dictionary:
+				continue
+			var entry: Dictionary = row
+			entry[KEY_DAY] = upgraded.get(KEY_DAY)
+			if entry.get(KEY_TYPE) == TYPE_SALE:
+				entry[KEY_COST] = 0
+	return upgraded
 
 
 ## Keeps the reason from the main save when both files are bad.

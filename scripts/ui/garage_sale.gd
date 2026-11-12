@@ -93,7 +93,7 @@ func start_session(new_run: bool = false) -> void:
 	_session_started = true
 	if new_run:
 		GameManager.new_game()
-		SaveManager.save_game()
+		GameManager.open_day()
 	else:
 		GameManager.launch()
 	_day_chip.set_text(TEXT_DAY % GameManager.day)

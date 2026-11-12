@@ -19,6 +19,8 @@ var limit: int = 0
 var patience: int = 0
 var concession: float = 0.0
 var budget: int = 0
+## Buyers only: what the item is worth to them, nice(true value x want factor).
+var willing: int = 0
 var sprite: String = ""
 ## Line lists by kind ("greet", "insulted", "far", "close", "deal", "walk").
 var lines: Dictionary = {}

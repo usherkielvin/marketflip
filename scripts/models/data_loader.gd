@@ -270,8 +270,6 @@ func load_prototype(path: String) -> void:
 	var start: Dictionary = _get_dict(root, "start", "")
 	_get_int(start, "cash", "start", 0)
 	_get_int(start, "chapter", "start", 1)
-	var session: Dictionary = _get_dict(root, "session", "")
-	_get_int(session, "customers_per_launch", "session", 1)
 	var customer: Dictionary = _get_dict(root, "customer", "")
 	var archetype: String = _get_string(customer, "archetype", "customer")
 	if not archetype.is_empty():
