@@ -67,6 +67,8 @@ On taller phones the extra height goes to the scene area. Nothing else stretches
 | `DAY_SUMMARY` | Summary is showing | `DAY_IDLE`, `STORY`, `CHAPTER_FAILED` |
 | `CHAPTER_FAILED` | Bill missed after grace | `DAY_IDLE` (after reloading the checkpoint) |
 
+Save and Quit to Menu returns to `MENU` from every other state. Continue enters `DAY_IDLE`, and moves on to `DAY_OPEN` at once when the saved day was already open.
+
 Tabs are disabled in `TRADING`. Pause is available in every state except `MENU`.
 
 ## 5. Customer actor states
@@ -116,4 +118,5 @@ Refusals (not enough cash, shelf full) appear as a short toast and leave the tra
 - Autosave after every settled trade, at the end of every day, and when the app is paused or sent to the background.
 - Continue returns to the Garage Sale at the saved day. Customers already served that day do not return.
 - A negotiation in progress is not saved. On resume the same customer comes back with the same hidden values.
+- The Daily Summary is not saved. A game closed while it is showing continues at the next day's Open Shop prompt.
 - A missing, corrupt or unknown-version save never crashes the game: Continue is hidden and New Game works.

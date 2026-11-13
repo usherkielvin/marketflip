@@ -53,6 +53,7 @@ IDs are stable so reviews can refer to them. The milestone column says when each
 | FIN-7 | Grace expires unpaid | Chapter failed is reported | 5 |
 | FIN-8 | Pay early | Bill marked paid, not charged again on its due day | 5 |
 | FIN-9 | Profit on a sale | Sale price minus cost paid; belongings count cost 0 | 2 |
+| FIN-10 | Day summary after several trades | Cash end minus cash start equals revenue minus purchases minus inspection fees; only that day's entries are counted | 2 |
 
 ### Negotiation
 
@@ -87,6 +88,7 @@ IDs are stable so reviews can refer to them. The milestone column says when each
 | TRD-10 | Buy uninspected item with a defect | Defect is unknown until day end, then known | 4 |
 | TRD-11 | Buyer evaluates an item with an unknown defect | Uses true value; defect becomes known | 4 |
 | TRD-12 | Close the day during a trade | Trade ends as a pass, no cash or shelf change | 2 |
+| TRD-13 | Buyer whose item is out of reach | `trade_closed` once as walked, no `trade_opened`, no open trade left, no cash or shelf change | 2 |
 
 ### Customers
 
@@ -117,6 +119,8 @@ IDs are stable so reviews can refer to them. The milestone column says when each
 | GAM-1 | State transitions | Only those in GAME_FLOW section 4 are accepted | 2 |
 | GAM-2 | Customers per day | 3 + shop level | 3 |
 | GAM-3 | REP thresholds | Level 2 at 200, level 3 at 600 | 3 |
+| GAM-4 | The day's queue runs out | The day closes by itself; the summary is emitted once; the day number advances | 2 |
+| GAM-5 | Quit to menu during a trade, then continue | Nothing settled; the customer is not counted as served and comes back identical | 2 |
 | STO-1 | Chapter 1 completes | When the first bill is paid, not before | 5 |
 | STO-2 | Safety net | Triggers once per chapter under its conditions; second time fails the chapter | 5 |
 | SAV-1 | Save then load | Cash, day, chapter, shelf items (all fields), demand, bills, REP are identical | 1 |
@@ -125,6 +129,7 @@ IDs are stable so reviews can refer to them. The milestone column says when each
 | SAV-4 | Both files corrupt, or unknown version | Load fails cleanly, no crash | 1 |
 | SAV-5 | Load mid-day | Customers already served do not return; the next customer is identical to the one before saving | 2 |
 | SAV-6 | Checkpoint | Reloading a chapter checkpoint restores the chapter's starting state | 5 |
+| SAV-7 | Load a version 1 save | Upgraded: the day is not open, every ledger entry carries the saved day | 2 |
 
 ## 3. Simulation test
 
@@ -154,6 +159,22 @@ Manual steps, done in the editor and again on the phone.
 8. After a purchase, close the game completely and reopen it: cash and the camera are restored.
 9. Tap Buy twice quickly: only one purchase happens.
 10. On the phone: text is readable, buttons are easy to hit, nothing is hidden behind the notch.
+
+### Milestone 2
+
+1. Launch with no save. The main menu shows New Game and no Continue.
+2. New Game. The garage sale shows Day 1, ₱5,000, an empty shelf and an Open Shop button.
+3. Open Shop. A customer walks in. Buy the item: cash drops and the item appears on the shelf.
+4. Between customers, open Inventory. The item shows what was paid, its value and its asking price. Change the asking price: the shelf strip shows the new price.
+5. A buyer makes an offer on a shelf item. Counter higher, then sell: cash rises and the item leaves the shelf.
+6. Set an asking price far above the item's value. A buyer says it is too expensive and leaves without an offer; cash and shelf do not change.
+7. During a trade the tabs cannot be opened.
+8. Close Shop in the middle of the day and confirm. The summary appears and its numbers add up: cash at the end minus cash at the start equals revenue minus purchases minus inspection fees.
+9. Next Day. The top bar shows Day 2 and the Open Shop button is back.
+10. Play a day without closing it. After the last customer the summary appears by itself.
+11. After one customer, pause and choose Save and Quit to Menu, then Continue. The day and cash are the same and the customer already served does not return.
+12. Close the game completely during a trade and reopen it. Continue brings back the same customer with the same opening price, and nothing was bought or sold.
+13. On the phone: the back button opens the pause panel, and from the main menu it leaves the game. Sending the game to the background and returning changes nothing.
 
 ### Later milestones
 

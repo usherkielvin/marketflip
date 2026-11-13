@@ -74,6 +74,7 @@ marketflip/
 │   │   ├── item_instance.gd
 │   │   ├── customer_profile.gd
 │   │   ├── negotiation.gd
+│   │   ├── game_state.gd
 │   │   ├── market_event.gd
 │   │   ├── data_loader.gd
 │   │   └── rng_streams.gd
@@ -107,16 +108,18 @@ All eight are autoloads. Each has `reset(run_seed: int) -> void`, `to_dict() -> 
 
 | Manager | Owns | Key methods | Signals |
 |---|---|---|---|
-| `GameManager` | State machine, day, chapter, REP, shop level | `new_game()`, `continue_game()`, `open_day()`, `close_day()`, `next_day()` | `state_changed(state)`, `day_started(day)`, `day_ended(day, summary)`, `reputation_changed(rep, level)` |
-| `CustomerManager` | Today's queue, archetype data | `has_next()`, `next_customer() -> CustomerProfile`, `customers_left() -> int` | `customer_ready(profile)`, `queue_empty()` |
-| `TradingManager` | The one open negotiation | `open_trade(profile)`, `inspect()`, `accept()`, `counter(price)`, `pass_trade()` | `trade_opened(n)`, `trade_updated(n, reaction)`, `trade_closed(n, outcome)`, `inspection_done(found_defect)`, `action_refused(reason)` |
+| `GameManager` | State machine, day, chapter, REP, shop level | `new_game()`, `continue_game()`, `open_day()`, `close_day()`, `next_day()`, `quit_to_menu()` | `state_changed(state)`, `day_started(day)`, `day_ended(day, summary)`, `reputation_changed(rep, level)` |
+| `CustomerManager` | Today's queue, archetype data | `begin_day(...)`, `end_day()`, `has_next()`, `next_customer() -> CustomerProfile`, `customers_left() -> int` | `customer_ready(profile)`, `queue_empty()` |
+| `TradingManager` | The one open negotiation | `open_trade(profile)`, `inspect()`, `accept()`, `counter(price)`, `pass_trade()`, `abandon_trade()` | `trade_opened(n)`, `trade_updated(n, reaction)`, `trade_closed(n, outcome)`, `inspection_done(found_defect)`, `action_refused(reason)` |
 | `InventoryManager` | Shelf items, capacity | `add(item) -> bool`, `remove(uid)`, `set_asking_price(uid, price)`, `items()`, `is_full()` | `inventory_changed()` |
 | `EconomyManager` | Demand per category, events, history | `demand(category)`, `trend(category)`, `apparent_value(item)`, `true_value(item)`, `advance_day()` | `market_updated()`, `event_announced(event)`, `event_started(event)`, `event_ended(event)` |
-| `FinanceManager` | Cash, debt, bills, ledger | `can_afford(amount)`, `spend(amount, type) -> bool`, `earn(amount, type)`, `pay_bill(id) -> bool`, `end_of_day()` | `cash_changed(cash)`, `bill_paid(bill)`, `bill_overdue(bill)` |
+| `FinanceManager` | Cash, debt, bills, ledger | `can_afford(amount)`, `spend(amount, type) -> bool`, `earn(amount, type, cost)`, `set_day(day)`, `day_totals(day)`, `pay_bill(id) -> bool`, `end_of_day()` | `cash_changed(cash)`, `bill_paid(bill)`, `bill_overdue(bill)` |
 | `StoryManager` | Chapter script, flags, goals | `start_chapter(n)`, `scripted_customer(day, index)`, `current_goal()` | `story_requested(scene_id)`, `goal_updated(goal)`, `chapter_completed(chapter)` |
 | `SaveManager` | Reading and writing files | `has_save()`, `save_game()`, `load_game() -> bool`, `save_checkpoint(chapter)`, `load_checkpoint(chapter)`, `delete_save()` | `saved()`, `load_failed(reason)` |
 
 Allowed calls between managers (a manager may only call those to its right):
+
+The exact signatures for Milestone 2 (game states, the day queue, customer generation, the day summary) are in [M2_CONTRACT.md](M2_CONTRACT.md).
 
 `GameManager` → all. `TradingManager` → `InventoryManager`, `FinanceManager`, `EconomyManager`. `CustomerManager` → `InventoryManager`, `FinanceManager`, `EconomyManager`, `StoryManager` (read only). `SaveManager` → all, but only through `to_dict` and `from_dict`. The rest call no one.
 
@@ -129,6 +132,7 @@ Allowed calls between managers (a manager may only call those to its right):
 | `ItemInstance` | `uid`, `def`, `condition`, `defect_id`, `defect_known`, `inspected`, `cost_paid`, `asking_price`, `day_acquired` |
 | `CustomerProfile` | Archetype ID, intent, item, opening price, hidden limit, patience, concession, budget, sprite, lines, `trade_id` |
 | `Negotiation` | The rules in GAME_DESIGN section 6. Holds `price`, `patience`, `state` (`OPEN`, `DEAL`, `WALKED`, `PASSED`). Methods `accept()`, `counter(p) -> Reaction`, `pass_trade()`, `apply_inspection(true_value)`. Does nothing once the state is not `OPEN` |
+| `GameState` | The game state enum from GAME_FLOW section 4 and `can_go(from, to)`, the table of allowed transitions |
 | `MarketEvent` | One row of `market_events.json` |
 | `DataLoader` | Reads and validates every JSON file. A missing key, wrong type or out-of-range value is a load error with the file and field named |
 | `RngStreams` | `for_customer(run_seed, day, index)` and `for_market(run_seed, day)` return seeded generators |
@@ -277,10 +281,10 @@ JSON numbers load as floats in Godot. `DataLoader` and `from_dict` convert every
 ## 9. Save system
 
 - `user://save.json`, one slot (P10). Settings are separate in `user://settings.json`.
-- Contents: `version`, `run_seed`, `day`, `chapter`, `customers_served_today`, `last_settled_trade_id`, then one block per manager from `to_dict()`.
+- Contents: `version`, `run_seed`, `day`, `chapter`, `customers_served_today`, `day_open`, `last_settled_trade_id`, then one block per manager from `to_dict()`.
 - Writing: write `save.tmp`, then replace `save.json`, keeping the previous file as `save.bak`. A crash mid-write cannot destroy the save.
 - Loading: if `save.json` fails to parse or validate, try `save.bak`. If both fail, report no save.
-- `version` starts at 1. A newer unknown version is refused. Older versions are upgraded by small migration functions as the format changes.
+- `version` starts at 1 and becomes 2 in Milestone 2 (`day_open`, and a day on every ledger entry). A newer unknown version is refused. Older versions are upgraded by small migration functions as the format changes.
 - Checkpoints: a copy of the save at the start of each chapter, `user://checkpoint_ch1.json` and so on.
 - Triggers: after each settled trade, at day end, on app pause, on quitting to the menu.
 
