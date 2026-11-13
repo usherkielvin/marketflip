@@ -15,6 +15,7 @@ The documents in `docs/` are the source of truth. Read the ones your task touche
 | `docs/ROADMAP.md` | Milestones, tasks, owners, acceptance, cut list |
 | `docs/TEST_PLAN.md` | Test catalog, simulation test, manual checklists |
 | `docs/DECISIONS.md` | Every decision the owner has made or approved |
+| `docs/M2_CONTRACT.md` | Milestone 2 only: game states, manager signatures, day summary, save changes, file owners per wave |
 | `AGENTS.md` | Roles and branch rules shared with other agents |
 
 If a task needs something the documents do not decide, stop and ask. Do not invent rules, numbers or story. If the owner changes a decision, update every document that mentions it in the same change.

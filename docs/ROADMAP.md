@@ -63,6 +63,8 @@ Starting state for v0.1 only: ₱5,000, an empty shelf, one Desperate Seller wit
 
 Goal: a full day can be played, in both directions.
 
+The names shared between tasks, the file owners and the build order for this milestone are fixed in [M2_CONTRACT.md](M2_CONTRACT.md). Read it before starting any task below.
+
 | # | Task | Owner |
 |---|---|---|
 | 2.1 | `Negotiation` buyer side; selling through `TradingManager` | O |
